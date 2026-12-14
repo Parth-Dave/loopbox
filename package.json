@@ -1,0 +1,40 @@
+{
+  "name": "loopbox",
+  "version": "0.6.0",
+  "private": true,
+  "description": "A pocket groovebox for beginners: build a song one loop at a time.",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "vite build",
+    "build:live": "vite build --mode live",
+    "test:flows": "playwright test --config playwright.flows.config.js",
+    "test:engines": "playwright test --config playwright.engines.config.js",
+    "test:unit": "vitest run",
+    "check:types": "svelte-check --tsconfig ./tsconfig.json",
+    "check:public": "node scripts/check-public-boundary.js",
+    "check:layers": "node scripts/check-layers.js",
+    "check:motion": "node scripts/check-motion.js",
+    "check": "npm run check:layers && npm run check:motion && npm run check:types && npm run test:unit && npm run build && npm run check:public"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@types/node": "^26.6.6",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "^5.3.0",
+    "@fontsource/bowlby-one": "^5.3.0",
+    "@fontsource/space-mono": "^5.3.0",
+    "svelte": "^5.57.3",
+    "tone": "14.8.49"
+  },
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

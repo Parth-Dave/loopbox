@@ -1,0 +1,5 @@
+# Serve the Learn entry without changing 404 handling for unknown paths.
+# /studio is its own file, studio.html (the same app with the shared-song link preview).
+/studio/ /studio 301
+/learn/ /learn 301
+/learn / 200

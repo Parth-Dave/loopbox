@@ -1,0 +1,21 @@
+# Loopbox: search engines and link previews are
+# welcome; crawlers that collect pages to train AI models are not.
+
+User-agent: *
+Content-Signal: search=yes, ai-train=no
+Allow: /
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: Omgilibot
+User-agent: PanguBot
+User-agent: Timpibot
+Disallow: /

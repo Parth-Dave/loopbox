@@ -1,0 +1,141 @@
+/* Loopbox design tokens ("Print club", approved 2026-11-14).
+   The one place colours, shapes, type and motion are defined. Screens and
+   components use these names and never write their own values. */
+
+:root {
+  /* Paper (day) */
+  --paper: #EEECE6;
+  --card: #F8F7F3;
+  --edge: #CFCCC2;
+  --cell: #E0DED6;
+  --beat: #D0CEC4;
+
+  /* Ink */
+  --ink: #2C3352;
+  /* Dark enough on day paper for readable helper text (about 4.7:1). */
+  --mute: #62677D;
+  --deep: #2C3352; /* dark marks drawn on top of a track ink */
+
+  /* Track inks: fills only, never text on paper */
+  --t-cobalt: #6278D6;
+  --t-rose: #E58AA8;
+  --t-marigold: #EEC65A;
+  --t-sage: #6FBBA6;
+  --t-orange: #E89A62;
+  --t-violet: #9A8AE0;
+
+  /* Accent */
+  --hot: #E58AA8;
+  --blend: multiply; /* how the playhead overprints */
+
+  /* Shape */
+  --r-block: 10px;
+  --r-panel: 14px;
+  --r-sheet: 22px;
+  --ledge: 3px; /* depth of the shelf under a button */
+
+  /* Type */
+  --font-slab: "Bowlby One", "Arial Black", sans-serif;
+  --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Space Mono", ui-monospace, Consolas, monospace;
+
+  /* Spacing: six steps cover every gap */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+
+  /* Text sizes: six */
+  --fs-num: 19px;   /* bar numbers, in the slab face */
+  --fs-title: 16px; /* panel titles */
+  --fs-button: 14px;
+  --fs-body: 13px;
+  --fs-help: 12px;
+  --fs-data: 11px;  /* readouts, in the mono face */
+
+  /* Depth: four levels (paper is flat) */
+  --depth-ledge: 0 var(--ledge) 0 var(--edge);
+  --depth-float: 0 4px 0 var(--edge), 0 12px 22px color-mix(in srgb, var(--deep) 12%, transparent);
+  --depth-message: 0 6px 18px color-mix(in srgb, var(--deep) 22%, transparent);
+
+  /* Layers, bottom to top */
+  --z-row: 1;
+  --z-lift: 5;
+  --z-scrim: 40;
+  --z-panel: 41;
+  --z-dock: 42; /* the phone dock stays above sheets, which rise from behind it */
+  --z-message: 45;
+  --z-tip: 60;
+  --z-explain: 70;
+
+  /* Touch: anything pressed with a finger is at least this big */
+  --touch: 44px;
+
+  /* Motion: four times and two curves. Every move uses these. */
+  --t-press: 80ms;  /* a button drops onto its ledge, a step turns on */
+  --t-quick: 140ms; /* menus, the selection ring, a block popping in, messages */
+  --t-move: 220ms;  /* sheets, deeper pages, Blocks to Mix, a bar folding shut */
+  --t-large: 320ms; /* the whole screen */
+  --t-hold: 380ms;  /* how long a finger rests before it is a hold (HOLD_MS in kit/motion.ts) */
+  --t-loop: 600ms;  /* one turn of a steady loop: a block waiting for the bar line, Play waiting for sound */
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.5, 1);
+
+  color-scheme: light;
+}
+
+/* Night paper: a deep navy, not black. Follows the device unless a theme is forced. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1D2135;
+    --card: #272C45;
+    --edge: #3A4062;
+    --cell: #2A2F4A;
+    --beat: #363C5E;
+    --ink: #E6E5DD;
+    --mute: #9A9EBA;
+    --deep: #1D2135;
+    --t-cobalt: #8493E0;
+    --t-rose: #EC9DB7;
+    --t-marigold: #F0CD6E;
+    --t-sage: #7FC8B4;
+    --t-orange: #EDA873;
+    --t-violet: #AB9DE8;
+    --hot: #EC9DB7;
+    --blend: screen;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1D2135;
+  --card: #272C45;
+  --edge: #3A4062;
+  --cell: #2A2F4A;
+  --beat: #363C5E;
+  --ink: #E6E5DD;
+  --mute: #9A9EBA;
+  --deep: #1D2135;
+  --t-cobalt: #8493E0;
+  --t-rose: #EC9DB7;
+  --t-marigold: #F0CD6E;
+  --t-sage: #7FC8B4;
+  --t-orange: #EDA873;
+  --t-violet: #AB9DE8;
+  --hot: #EC9DB7;
+  --blend: screen;
+  color-scheme: dark;
+}
+
+/* People who ask for less motion get short fades instead of movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-press: 0ms;
+    --t-quick: 60ms;
+    --t-move: 60ms;
+    --t-large: 60ms;
+    --t-loop: 1200ms;
+    --ease-spring: linear;
+  }
+}
