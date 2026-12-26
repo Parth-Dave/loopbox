@@ -1,37 +1,61 @@
 <!--
-  Studio song workspace: Timeline / Code switch (lead decision on WISH-012, TASK-020).
-  Timeline keeps Blocks/Mix (ViewSwitch) inside Timeline unchanged; Code shows CodeView.
+  Studio song workspace: one calm switch per surface.
+  Desktop: one segmented switch `Timeline · Mix · Code` (keeps data-view-mode, data-mode and data-view hooks).
+  Phone: Timeline | Code switch here, with Timeline's own Blocks/Mix chip inside the timeline corner.
 -->
 <script lang="ts">
+  import { input } from '../../kit/input.svelte';
   import { ui } from '../../state/ui.svelte';
   import Timeline from '../song/Timeline.svelte';
   import CodeView from './CodeView.svelte';
+
+  const showMix = $derived(!ui.code && ui.view === 'mix');
+  const showBlocks = $derived(!ui.code && ui.view !== 'mix');
 </script>
 
 <div class="swrap">
   <div class="sbar">
-    <span class="seg" role="radiogroup" aria-label="Timeline or Code" data-view-mode>
-      <button
-        type="button"
-        role="radio"
-        aria-checked={!ui.code}
-        class:on={!ui.code}
-        data-mode="timeline"
-        data-help="Shows the song's blocks on the timeline. Switch to Code to see the same song written as Strudel."
-        data-help-title="Timeline view"
-        onclick={() => ui.setCode(false)}
-      >Timeline</button>
-      <button
-        type="button"
-        role="radio"
-        aria-checked={ui.code}
-        class:on={ui.code}
-        data-mode="code"
-        data-help="Shows the song written as Strudel code with a live pattern picture. Edit any loop's code and hear it play."
-        data-help-title="Strudel Code view"
-        onclick={() => ui.setCode(true)}
-      >Code</button>
-    </span>
+    {#if input.layout === 'desktop'}
+      <span class="seg" role="radiogroup" aria-label="Timeline, Mix or Code" data-view-mode>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={showBlocks}
+          class:on={showBlocks}
+          data-mode="timeline"
+          data-view="blocks"
+          data-help="Shows the song's blocks on the timeline."
+          data-help-title="Timeline"
+          onclick={() => { ui.setCode(false); ui.view = 'blocks'; }}
+        >Timeline</button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={showMix}
+          class:on={showMix}
+          data-mode="mix"
+          data-view="mix"
+          data-help="Shows each instrument as a fader in place of its blocks. Shortcut: V."
+          data-help-title="Mix"
+          onclick={() => { ui.setCode(false); ui.view = 'mix'; }}
+        >Mix</button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={ui.code}
+          class:on={ui.code}
+          data-mode="code"
+          data-help="Shows the song written as Strudel code with a live pattern picture."
+          data-help-title="Strudel Code view"
+          onclick={() => ui.setCode(true)}
+        >Code</button>
+      </span>
+    {:else}
+      <span class="seg" role="radiogroup" aria-label="Timeline or Code" data-view-mode>
+        <button type="button" role="radio" aria-checked={!ui.code} class:on={!ui.code} data-mode="timeline" onclick={() => ui.setCode(false)}>Timeline</button>
+        <button type="button" role="radio" aria-checked={ui.code} class:on={ui.code} data-mode="code" onclick={() => ui.setCode(true)}>Code</button>
+      </span>
+    {/if}
   </div>
   <div class="sbody">
     {#if ui.code}

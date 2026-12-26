@@ -80,13 +80,13 @@
   .lbl { font-size: 12px; font-weight: 700; color: var(--mute); min-width: 0; overflow-wrap: anywhere; }
   .sl code {
     display: block;
-    overflow-x: auto;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     max-width: 100%;
     min-width: 0;
     font: 12px/1.5 var(--font-mono);
     background: var(--cell);
-    padding: 4px 8px;
+    padding: 5px 8px;
     border-radius: 6px;
     color: var(--ink);
   }

@@ -89,6 +89,8 @@ class UI {
   overCode = $state(false);
   /** The slot (instrument and bar) the action buttons and the notes editor work on. */
   selected = $state<Selection | null>(null);
+  /** Which editor the block inspector shows: the step grid or its Strudel code. */
+  notesMode = $state<'steps' | 'code'>('steps');
   /** An instrument whose panel is showing (pressed by its name). Null: the side panel follows the pick. */
   track = $state<{ trackId: string; part: Part } | null>(null);
   /** Phone: the height of the dock (Undo, Play, More), so messages and sheets sit above it. */
@@ -193,11 +195,13 @@ class UI {
     if (s && s.trackId === trackId && s.bar === bar) return;
     this.sideFx = null;
     this.selected = { trackId, bar };
+    this.notesMode = 'steps';
   }
 
   clearSelection(): void {
     this.sideFx = null;
     this.selected = null;
+    this.notesMode = 'steps';
   }
 
   /** Add a block to the pick, or take it out. The block picked before joins first. */

@@ -7,13 +7,23 @@ import type { Song } from '../../core/song/types';
 export type Rng = () => number;
 
 /** The part of music a lesson is about: one area of the map. */
-export type TopicId = 'rhythm' | 'melody' | 'chords' | 'arrangement' | 'sound';
-export type RouteId = 'start' | 'beats' | 'songs';
+export type TopicId = 'rhythm' | 'melody' | 'chords' | 'arrangement' | 'sound' | 'patterns';
+export type RouteId = 'start' | 'beats' | 'songs' | 'patterns';
+
+/** Interactive Strudel pattern editor on a real Block.code in the lesson's song. */
+export interface StrudelPartSpec {
+  part: 'strudel';
+  track: string;
+  label?: string;
+  tokens?: string[];
+  moves?: string[];
+}
 
 export type Tool = 'copy' | 'mutate' | 'clear' | 'useChords' | 'up' | 'down' | 'earlier' | 'later';
 
 /** A Studio part shown on a page, working on the page's song. */
 export type Part =
+  | StrudelPartSpec
   /** The notes editor's step grid for one instrument. `bar` and `bars` pick the steps on screen;
       `strip` adds the chord strip and `faint` the other instruments, as the Studio draws them. */
   | { part: 'grid'; track: string; bar?: number; bars?: number; strip?: boolean; faint?: boolean; fixed?: boolean; fx?: 'loud' | 'roll' }

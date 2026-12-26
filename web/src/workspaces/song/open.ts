@@ -12,7 +12,6 @@ import { ui, type Part } from '../../state/ui.svelte';
 import InstrumentPanel from '../instrument/InstrumentPanel.svelte';
 import AddInstrument from './AddInstrument.svelte';
 import BarMenu from './BarMenu.svelte';
-import BlockCodePanel from './BlockCodePanel.svelte';
 import BlockMenu from './BlockMenu.svelte';
 import DrumRows from './DrumRows.svelte';
 import ChordsPanel from './ChordsPanel.svelte';
@@ -32,6 +31,7 @@ export function openNotes(trackId: string, bar: number, anchor?: Anchor): void {
   const slot = slotAt(songStore.song, trackId, bar);
   if (!slot?.block) return;
   ui.select(trackId, slot.bar);
+  ui.notesMode = 'steps';
   // In the Code view the notes open over the code; a trail leads back to it.
   ui.overCode = true;
   if (input.layout === 'desktop') {
@@ -137,14 +137,10 @@ export function openBlockCode(trackId: string, blockId: string): void {
   const t = songStore.song.tracks.find((x) => x.id === trackId);
   const b = t?.blocks.find((x) => x.id === blockId);
   if (!t || !b) return;
-  ui.select(trackId, b.start);
-  panels.open({
-    id: 'block-code',
-    title: 'Strudel code',
-    component: BlockCodePanel,
-    props: { trackId, blockId },
-    size: 'panel',
-  });
+  if (panels.current?.id === 'block-menu') panels.close();
+  // One block editor home: the notes inspector (or notes sheet on a phone), switched to its Code view.
+  openNotes(trackId, b.start);
+  ui.notesMode = 'code';
 }
 
 /** C5: name the bars from here, or rename the section this bar is in. */

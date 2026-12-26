@@ -17,6 +17,8 @@
   import { openKey, openSong, openTempo } from '../workspaces/song/open';
   import MoreMenu from './MoreMenu.svelte';
   import SharePanel from '../workspaces/library/SharePanel.svelte';
+  import MidiPanel from '../workspaces/midi/MidiPanel.svelte';
+  import { midiStore } from '../state/midi.svelte';
   import SongsPanel from '../workspaces/library/SongsPanel.svelte';
   import Transport from './Transport.svelte';
   import Roll from '../kit/Roll.svelte';
@@ -88,6 +90,9 @@
     <Button variant="quiet" pressed={ui.explain} aria-label="What’s this? Explain the controls" data-open="explain" data-explain-ui onclick={() => ui.setExplain(!ui.explain)}>
       <span class="long">What’s this?</span><span class="short" aria-hidden="true">?</span>
     </Button>
+    {#if midiStore.phoneStatus === 'open'}
+      <Chip data-phone-pill aria-label="Phone controller connected. Open MIDI and phone panel" onclick={() => panels.push({ id: 'midi', title: 'MIDI & phone', component: MidiPanel, props: {} })}>● Phone</Chip>
+    {/if}
     <Button
       bind:el={shareBtn}
       data-open="share"

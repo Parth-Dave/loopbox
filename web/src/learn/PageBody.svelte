@@ -189,7 +189,7 @@
     {#if !wide}{@render whyOff()}{/if}
   </div>
 
-  <StrudelLine {song} />
+  {#if !(page.parts ?? []).some((p) => p.part === 'strudel')}<StrudelLine {song} />{/if}
 
   <div class="side">
     {#if goals}

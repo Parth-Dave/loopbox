@@ -64,7 +64,7 @@
     <section class="changelog" id="changelog" aria-labelledby="wn-log-h" data-changelog-section>
       <h2 id="wn-log-h">Changelog</h2>
       <ol class="releases">
-        {#each CHANGELOG as rel (rel.date)}
+        {#each CHANGELOG as rel (rel.title)}
           <li class="release">
             <div class="rel-head">
               <time class="rel-date" datetime={rel.date}>{rel.label}</time>

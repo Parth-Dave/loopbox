@@ -464,10 +464,15 @@ test('QR code pairs and phone and desktop mirror transport, Record speed, block 
     await expect(phone.locator('[data-ctrl-board]')).toBeVisible({ timeout: 15000 });
     await expect(desktop.locator('[data-midi-connected]')).toBeVisible({ timeout: 15000 });
 
-    // Desktop drums target + notes editor open (click Drums bar 1 on timeline).
+    // Main screen is pure instrument (no tabs): pads visible immediately.
     await desktop.locator('[data-cell][aria-label^="Drums, bar 1"]').first().click();
     await desktop.locator('[data-notes]').first().waitFor({ state: 'visible', timeout: 10000 });
-    await phone.locator('[data-ctrl-tab="blocks"]').tap();
+    await expect(phone.locator('[data-ctrl-tab]')).toHaveCount(0);
+    await expect(phone.locator('[data-ctrl-pads]')).toBeVisible();
+
+    // Open the single Setup sheet for mirror and Record speed sync.
+    await phone.locator('[data-ctrl-setup]').tap();
+    await expect(phone.locator('[data-ctrl-setup-panel]')).toBeVisible();
     await expect(phone.locator('[data-ctrl-mirror] rect').first()).toBeVisible({ timeout: 10000 });
 
     // Desktop toggling Record chip mirrors onto phone's Record button (desktop -> phone).
@@ -476,42 +481,41 @@ test('QR code pairs and phone and desktop mirror transport, Record speed, block 
     await expect(deskRec).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
     await expect(phone.locator('[data-ctrl-rec]')).toHaveAttribute('aria-pressed', 'true', { timeout: 8000 });
 
-    // Phone Record speed 1x -> desktop Full speed radio checked (phone -> desktop).
+    // Phone Record speed 1x -> desktop Full speed radio checked; desktop 1/2x back to phone.
     await phone.locator('[data-ctrl-rate="1"]').tap();
     const speedGroup = desktop.getByRole('radiogroup', { name: 'Recording speed' }).first();
     await expect(speedGroup.getByRole('radio', { name: 'Full speed' })).toHaveAttribute('aria-checked', 'true', { timeout: 8000 });
-    // Desktop half speed click -> phone half-rate button updates back (desktop -> phone).
     await speedGroup.getByRole('radio', { name: /speed/ }).first().click();
     await expect(phone.locator('[data-ctrl-rate="0.5"]')).toHaveAttribute('aria-pressed', 'true', { timeout: 8000 });
+    await phone.locator('[data-ctrl-setup-done]').tap();
 
-    // Stop recording from phone -> desktop Record chip off and playback stopped cleanly.
+    // Stop recording from phone top bar -> desktop Record chip off and playback stopped cleanly.
     await phone.locator('[data-ctrl-rec]').tap();
     await expect(deskRec).toHaveAttribute('aria-pressed', 'false', { timeout: 8000 });
 
-    // Transport Play/Stop from phone drives desktop transport and playhead ticks on mirror.
+    // Transport Play from phone dock drives desktop; playhead ticks in Setup mirror; Stop from dock.
     await phone.locator('[data-ctrl-transport]').tap();
     await expect(desktop.locator('[data-play]').first()).toHaveAttribute('aria-pressed', 'true', { timeout: 10000 });
-    await expect(phone.locator('[data-ctrl-transport]')).toHaveAttribute('aria-pressed', 'true', { timeout: 8000 });
+    await phone.locator('[data-ctrl-setup]').tap();
     await expect(phone.locator('[data-ctrl-playhead]')).toBeVisible({ timeout: 8000 });
+    await phone.locator('[data-ctrl-setup-done]').tap();
     await phone.locator('[data-ctrl-transport]').tap();
     await expect(desktop.locator('[data-play]').first()).toHaveAttribute('aria-pressed', 'false', { timeout: 10000 });
-    await expect(phone.locator('[data-ctrl-transport]')).toHaveAttribute('aria-pressed', 'false', { timeout: 8000 });
 
-    // Phone block chips list blocks on target track; add a copy on bar 2 and pick it from phone.
+    // Setup block chips switch desktop target block, and Strudel moves transform its pattern.
     await desktop.locator('[data-cell][aria-label^="Drums, bar 1"]').first().click();
     await desktop.keyboard.press('d');
+    await phone.locator('[data-ctrl-setup]').tap();
     await expect(phone.locator('[data-ctrl-blockchip="1"]')).toBeVisible({ timeout: 10000 });
     await phone.locator('[data-ctrl-blockchip="1"]').tap();
     await expect(phone.locator('[data-ctrl-block]')).toContainText('bar 2', { timeout: 8000 });
     await expect(phone.locator('[data-ctrl-blockchip="1"]')).toHaveClass(/sel/, { timeout: 8000 });
 
-    // Phone applies Strudel pattern moves to the selected block on desktop from Code tab.
-    await phone.locator('[data-ctrl-tab="code"]').tap();
-    await expect(phone.locator('[data-ctrl-move="rev"]')).toBeVisible();
     await phone.locator('[data-ctrl-move="rev"]').tap();
     await expect(phone.locator('[data-ctrl-mini]')).toContainText('.rev()', { timeout: 10000 });
     await phone.locator('[data-ctrl-move="fast2"]').tap();
     await expect(phone.locator('[data-ctrl-mini]')).toContainText('.fast(2)', { timeout: 10000 });
+    await phone.locator('[data-ctrl-setup-done]').tap();
     expect(await screenFits(phone)).toBe(true);
   } finally {
     await phoneCtx.close();

@@ -31,6 +31,7 @@
   import { inMeter } from './course/build';
   import type { Part, Tool } from './course/types';
   import GridPart from './GridPart.svelte';
+  import StrudelPart from './StrudelPart.svelte';
 
   interface Props {
     part: Part;
@@ -175,7 +176,9 @@
   }
 </script>
 
-{#if part.part === 'grid'}
+{#if part.part === 'strudel'}
+  <StrudelPart {part} {song} onchange={onchange ? set : undefined} {playback} />
+{:else if part.part === 'grid'}
   <GridPart {part} {song} onchange={onchange ? set : undefined} {playback} {audio} {bar} {onrow} {clash} {mark} />
 {:else if part.part === 'lane'}
   <div class="lanepart" data-learn-lane>

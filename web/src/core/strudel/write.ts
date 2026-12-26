@@ -124,20 +124,17 @@ function externalSound(track: Track): string {
   return wave ?? (track.type === 'bass' ? 'sine' : 'sawtooth');
 }
 
-/** A lane is written separately so overlapping gates and simultaneous notes survive. */
-function laneCode(lane: number[], token: string, steps: number, drums: boolean, clip: number): string[] {
+/** One lane's mini-notation cells grouped by gate (explicitly held notes use @n at gate 1; unheld notes share the instrument gate). */
+function laneCells(lane: number[], token: string, steps: number, drums: boolean, clip: number): Map<number, string> {
   const groups = new Map<number, string[]>();
   for (const { step, length } of notesOf(lane)) {
     const gate = drums || length !== undefined ? 1 : clip;
     let cells = groups.get(gate);
-    if (!cells) groups.set(gate, cells = Array(steps).fill('~'));
+    if (!cells) groups.set(gate, (cells = Array(steps).fill('~')));
     cells[step] = length && length > 1 ? token + '@' + length : token;
     if (length) cells.fill('', step + 1, step + length);
   }
-  return [...groups].map(([gate, cells]) => {
-    const body = cells.filter(Boolean).join(' ');
-    return (drums ? 's' : 'note') + '("' + body + '")' + (drums ? '' : '.clip(' + num(gate) + ')');
-  });
+  return new Map([...groups].map(([gate, cells]) => [gate, cells.filter(Boolean).join(' ')]));
 }
 
 export function writeBlock(song: Song, track: Track, block: Block, target: Target = 'loopbox'): string {
@@ -145,20 +142,34 @@ export function writeBlock(song: Song, track: Track, block: Block, target: Targe
   const def = instrument(track.type);
   const grid = gridOf(song, block);
   const steps = grid * block.bars;
-  const voices: string[] = [];
+  // Lanes that share a gate combine as comma-separated mini-notation lanes inside one s("...") or
+  // note("...") call — idiomatic Strudel (`s("bd ~ sd ~, hh hh hh hh")`) instead of stack(s(...), s(...)).
+  const byGate = new Map<number, string[]>();
+  const addLane = (lane: number[], token: string, drums: boolean, gateScale: number): void => {
+    for (const [gate, text] of laneCells(lane, token, steps, drums, gateScale)) {
+      let list = byGate.get(gate);
+      if (!list) byGate.set(gate, (list = []));
+      list.push(text);
+    }
+  };
   const p = block.pattern;
   if (def.kind === 'drum' && isDrumPattern(p)) {
     for (const { id } of kitOf(def)) {
-      if (p[id]) voices.push(...laneCode(p[id]!, target === 'loopbox' ? id : externalDrums[id]!, steps, true, 1));
+      if (p[id]) addLane(p[id]!, target === 'loopbox' ? id : externalDrums[id]!, true, 1);
     }
   } else if (def.kind === 'notes' && !isDrumPattern(p)) {
     const notes = rowNotes(def.base, song.key, song.scale, p.length);
     const quarters = quartersPerBar(meterOf(song));
     const gate = 4 / parseInt(def.gate) * playShape(def, track.sound).gate;
-    p.forEach((lane, row) => voices.push(...laneCode(lane, String(notes[row]), steps, false, gate * grid / quarters)));
+    p.forEach((lane, row) => addLane(lane, String(notes[row]), false, gate * grid / quarters));
   }
-  if (!voices.length) return 'silence';
-  const body = voices.length === 1 ? voices[0]! : 'stack(\n  ' + voices.join(',\n  ') + '\n)';
+  if (byGate.size === 0) return 'silence';
+  const voices: string[] = [];
+  for (const [gate, lanes] of byGate) {
+    const call = (def.kind === 'drum' ? 's("' : 'note("') + lanes.join(', ') + '")';
+    voices.push(def.kind === 'drum' ? call : call + '.clip(' + num(gate) + ')');
+  }
+  const body = voices.length === 1 ? voices[0]! : 'stack(' + voices.join(', ') + ')';
   return block.bars > 1 ? body + '.slow(' + block.bars + ')' : body;
 }
 

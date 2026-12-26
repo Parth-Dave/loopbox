@@ -300,8 +300,8 @@
   /* Quick actions when the mouse is over a block: small text buttons, top right. */
   .quick {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: -8px;
+    left: 0;
     display: none;
     gap: 3px;
     z-index: 8;

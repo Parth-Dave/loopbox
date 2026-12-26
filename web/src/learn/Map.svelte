@@ -40,7 +40,10 @@
     unfolded = unfolded.includes(id) ? unfolded.filter((k) => k !== id) : [...unfolded, id];
   };
   const pct = (id: string): number => Math.round((stateOf(progress, id).pages / PAGES) * 100);
-  const COLUMNS: string[][] = [['rhythm'], ['melody', 'sound'], ['chords', 'arrangement']];
+  // Six balanced columns-groups across 3 columns (~14–17 lessons each); filter pills narrow to one area.
+  const COLUMNS: Topic['id'][][] = [['rhythm', 'sound'], ['melody', 'patterns'], ['chords', 'arrangement']];
+  let topicFilter = $state<'all' | Topic['id']>('all');
+  const shownColumns = $derived(topicFilter === 'all' ? COLUMNS : [[topicFilter]]);
 </script>
 
 {#snippet row(l: Lesson)}
@@ -146,10 +149,18 @@
       <Round {progress} {onround} />
       {@render soon()}
     </div>
-    <div class="areas" aria-label="Every lesson, by area of music">
-      {#each COLUMNS as col, i (i)}
-        <div class="col">{#each col as id (id)}{@render area(topicOf(id as Topic['id']), false)}{/each}</div>
-      {/each}
+    <div class="areas-wrap">
+      <div class="tfilters" role="group" aria-label="Filter lessons by area">
+        <button type="button" class="tf" class:on={topicFilter === 'all'} data-topic-filter="all" onclick={() => (topicFilter = 'all')}>All areas</button>
+        {#each TOPICS as t (t.id)}
+          <button type="button" class="tf" class:on={topicFilter === t.id} data-topic-filter={t.id} onclick={() => (topicFilter = t.id)}>{t.title}</button>
+        {/each}
+      </div>
+      <div class="areas" class:single={topicFilter !== 'all'} aria-label="Every lesson, by area of music">
+        {#each shownColumns as col, i (i)}
+          <div class="col">{#each col as id (id)}{@render area(topicOf(id), false)}{/each}</div>
+        {/each}
+      </div>
     </div>
   {:else}
     <div class="intro">
@@ -213,7 +224,6 @@
   .lr { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 0; border-top: 1px solid var(--edge); width: 100%; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
   .tp-h + .lr { border-top: 0; }
   .lr.cur { background: color-mix(in srgb, var(--hot) 9%, var(--card)); }
-  .off { opacity: 0.45; }
   .n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .n b { font-size: 14.5px; font-weight: 700; }
   .n small { font-size: 12px; color: var(--mute); }
@@ -228,7 +238,12 @@
   .left { display: flex; flex-direction: column; gap: 16px; }
   .left h1 { font-size: 28px; letter-spacing: -0.02em; }
   .left .lp { margin-top: -6px; }
+  .areas-wrap { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tfilters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tf { min-height: 30px; padding: 4px 10px; border: 1.5px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 11.5px var(--font-ui); cursor: pointer; }
+  .tf.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .areas.single { grid-template-columns: minmax(0, 640px); }
   .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .areas .lr { padding: 7px 12px; }
   .areas .n b { font-size: 13.5px; }

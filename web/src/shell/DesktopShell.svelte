@@ -76,8 +76,9 @@
 <div class="shell" data-layout="desktop" onpointerover={hover} onpointerleave={() => (said = null)}>
   <TopBar layout="desktop" />
   <SongBar layout="desktop" />
-  <div class="body">
+  <div class="body" class:code-full={ui.codeShown}>
     <main><SongWorkspace /></main>
+    {#if !ui.codeShown}
     <aside
       class="insp"
       class:inked={!!ink}
@@ -169,6 +170,7 @@
         {/if}
       {/if}
     </aside>
+    {/if}
   </div>
   <Coach layout="desktop" />
   {#if ui.mixer}<MixerDrawer />{/if}
@@ -188,6 +190,7 @@
     flex-direction: column;
     overflow: hidden;
   }
+  .body.code-full { grid-template-columns: minmax(0, 1fr); }
   .body {
     flex: 1;
     min-height: 0;

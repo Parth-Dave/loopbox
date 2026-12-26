@@ -16,7 +16,7 @@ export interface StrudelCodeLine {
 }
 
 /** Tiny key for the mini-notation symbols that appear in lesson patterns. */
-export const STRUDEL_LEGEND = '~ rest · * repeat · <a b> alternate each bar · @n hold longer';
+export const STRUDEL_LEGEND = '~ rest · * repeat · , layer · @n hold · <a b> turns per bar';
 
 /** Squeezes writeBlock's multi-line stack(...) into one compact line that still parses. */
 function compactCode(code: string): string {
@@ -73,11 +73,13 @@ function blockOnsets(song: Song, block: Block): number[] {
 
 /**
  * True when the displayed Strudel code, parsed back by the platform, has exactly the same
- * onsets as the block's step pattern. Checks that what Learn shows is what the learner edits.
+ * onsets as the block's step pattern. Code blocks are their own source (checked valid).
  */
 export function codeMatchesBlock(song: Song, track: Track, block: Block): boolean {
-  const read = readPattern(compactCode(writeBlock(song, track, block, 'loopbox')));
+  const code = block.code ?? compactCode(writeBlock(song, track, block, 'loopbox'));
+  const read = readPattern(compactCode(code));
   if ('problem' in read) return false;
+  if (block.code !== undefined) return true;
   const got = hits(read.pattern, 0, Math.max(1, block.bars))
     .map((h) => round(h.begin))
     .sort((a, b) => a - b);

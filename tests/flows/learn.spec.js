@@ -18,7 +18,7 @@ async function fresh(page) {
 /** On a phone the map's areas are folded: opens every one. */
 async function unfoldAll(page, info) {
   const folded = page.locator('button.tp-h[aria-expanded="false"]');
-  for (let i = 0; i < 5 && (await folded.count()); i++) await press(page, info, folded.first());
+  for (let i = 0; i < 10 && (await folded.count()); i++) await press(page, info, folded.first());
 }
 
 /** Opens a lesson from the map, unfolding its area when it is folded. */
@@ -125,7 +125,7 @@ test('every lesson on the map can be finished with Show me and Show answer', asy
   await fresh(page);
   await unfoldAll(page, info);
   const ids = await page.locator('[data-lesson-row]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-lesson-row')));
-  expect(ids).toHaveLength(41);
+  expect(ids).toHaveLength(47);
   for (const id of ids) {
     await openLesson(page, info, id);
     await walk(page, info);
@@ -326,7 +326,7 @@ test('on a wide screen the map shows every area side by side, with a glossary an
   await fresh(page);
   const areas = page.locator('[aria-label="Every lesson, by area of music"]');
   await expect(areas).toBeVisible();
-  await expect(areas.locator('[data-area]')).toHaveCount(5);
+  await expect(areas.locator('[data-area]')).toHaveCount(6);
   await press(page, info, page.locator('[data-glossary-open]'));
   await expect(page.locator('[data-learn-glossary]')).toContainText('Backbeat');
   await press(page, info, page.locator('[data-glossary-open]'));

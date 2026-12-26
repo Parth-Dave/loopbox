@@ -118,6 +118,7 @@ describe('Code view model', () => {
       expect(line.code).not.toContain('loopbox_');
     }
     // Drums are written with native Strudel names (kick -> bd).
-    expect(plain.loops[0]!.code).toContain('s("bd');
+    expect(plain.loops[0]!.code).toMatch(/^s\("[^"]*\bbd\b[^"]*"\)$/);
+    expect(plain.loops[0]!.code).not.toContain('kick');
   });
 });

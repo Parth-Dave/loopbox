@@ -50,6 +50,13 @@ export const OUTLINE: LessonInfo[] = [
   { id: 'hear-effect', topic: 'sound', title: 'Hear an effect', about: 'Echo, muffle, drive and crush' },
   { id: 'balance-mix', topic: 'sound', title: 'Balance the mix', about: 'So every part is heard' },
   { id: 'style-sounds', topic: 'sound', title: 'Sounds for a style', about: 'Swap sounds, change the style' },
+  // Patterns & Strudel (added in TASK-022; new IDs only, existing IDs untouched)
+  { id: 'strudel-words', topic: 'patterns', title: 'Rhythm in words', about: 'Mini-notation: hits, rests and repeats' },
+  { id: 'strudel-groups', topic: 'patterns', title: 'Brackets and holds', about: 'Busy hats and held notes inside a beat' },
+  { id: 'strudel-euclid', topic: 'patterns', title: 'Evenly spread', about: 'Euclidean rhythms and struct shapes' },
+  { id: 'strudel-shapes', topic: 'patterns', title: 'Fast, reverse, stereo', about: 'Transform a pattern with fast, rev and jux' },
+  { id: 'strudel-chance', topic: 'patterns', title: 'Chance and change', about: 'Patterns that change from bar to bar' },
+  { id: 'strudel-groove', topic: 'patterns', title: 'Your pattern loop', about: 'Project · a two-bar loop in Strudel', project: true },
 ];
 
 export const ROUTES: Route[] = [
@@ -70,6 +77,12 @@ export const ROUTES: Route[] = [
     title: 'Write songs',
     about: 'Tunes, chords, and a verse and chorus',
     ids: ['note-names', 'scales', 'major-minor', 'keys-home', 'long-notes', 'hooks', 'question-answer', 'copy-tune', 'major-minor-chords', 'progressions', 'melody-chords', 'chord-rhythm', 'intro-outro', 'verse-chorus'],
+  },
+  {
+    id: 'patterns',
+    title: 'Patterns & code',
+    about: 'Write and shape loops in Strudel notation',
+    ids: ['strudel-words', 'strudel-groups', 'strudel-euclid', 'strudel-shapes', 'strudel-chance', 'strudel-groove'],
   },
 ];
 

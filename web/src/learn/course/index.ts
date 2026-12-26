@@ -4,6 +4,7 @@ import { BUILD } from './build';
 import { EXTRAS } from './extras';
 import { FOUNDATIONS } from './foundations';
 import { OUTLINE } from './outline';
+import { PATTERNS } from './patterns';
 import { TUNES } from './tunes';
 import type { Lesson, Topic, TopicId } from './types';
 
@@ -13,9 +14,10 @@ export const TOPICS: Topic[] = [
   { id: 'chords', title: 'Bass & chords', ink: 'rose' },
   { id: 'arrangement', title: 'Arrangement', ink: 'violet' },
   { id: 'sound', title: 'Sound', ink: 'sage' },
+  { id: 'patterns', title: 'Patterns & Strudel', ink: 'orange' },
 ];
 
-const BY_ID = new Map([...FOUNDATIONS, ...BUILD, ...EXTRAS, ...BEATS, ...TUNES].map((l) => [l.id, l]));
+const BY_ID = new Map([...FOUNDATIONS, ...BUILD, ...EXTRAS, ...BEATS, ...TUNES, ...PATTERNS].map((l) => [l.id, l]));
 /** Every lesson, in the map's order. */
 export const ALL: Lesson[] = OUTLINE.map((o) => {
   const l = BY_ID.get(o.id);
@@ -60,6 +62,11 @@ export const GLOSSARY: Record<string, string> = {
   'strudel pattern': 'One line of Strudel code, such as s("kick ~ snare ~"), describing what plays in one cycle.',
   'mini-notation': 'Strudel\'s shorthand inside quotes: ~ is a rest, * repeats, <a b> alternates each bar and @n holds a sound longer.',
   cycle: 'One pass through a pattern; in Loopbox one Strudel cycle is one bar of the song.',
+  subgroup: 'Square brackets [ ] group notes together so they share the time of one slot in their parent pattern.',
+  'euclidean rhythm': 'Hits spread as evenly as possible over a number of steps, such as bd(3,8) for three kicks in eight steps.',
+  transform: 'A function like fast(), slow(), rev() or jux() that takes a pattern and returns a changed pattern.',
+  chance: 'A chance that each event plays or drops out, so a loop varies a little every time it plays.',
+  alternation: '<a b> picks a on the first cycle, b on the second cycle, and keeps alternating each cycle.',
 };
 
 export function glossaryEntry(term: string): string | undefined {

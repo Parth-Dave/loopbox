@@ -50,16 +50,18 @@ function validAsk(q: Question): void {
 const makersOf = (l: Lesson): Maker[] => [...l.check, ...(l.practice?.makers ?? [])];
 
 describe('the course', () => {
-  it('has 41 lessons on the map of music, in five areas, in the outline order', () => {
-    expect(ALL).toHaveLength(41);
+  it('has 47 lessons on the map of music, in six areas, in the outline order (41 original IDs unchanged)', () => {
+    expect(ALL).toHaveLength(47);
     expect(ALL.map((l) => l.id)).toEqual(OUTLINE.map((l) => l.id));
     expect(new Set(ALL.map((l) => l.id)).size).toBe(ALL.length);
-    expect(TOPICS.map((t) => t.id)).toEqual(['rhythm', 'melody', 'chords', 'arrangement', 'sound']);
-    expect(TOPICS.map((t) => ALL.filter((l) => l.topic === t.id).length)).toEqual([12, 11, 7, 7, 4]);
+    expect(TOPICS.map((t) => t.id)).toEqual(['rhythm', 'melody', 'chords', 'arrangement', 'sound', 'patterns']);
+    expect(TOPICS.map((t) => ALL.filter((l) => l.topic === t.id).length)).toEqual([12, 11, 7, 7, 4, 6]);
+    // The original 41 IDs are all still present in their original order at the start of OUTLINE.
+    expect(OUTLINE.slice(0, 41).every((l) => l.topic !== 'patterns')).toBe(true);
   });
 
-  it('has three routes, each ending with a project, starting with the drums', () => {
-    expect(ROUTES.map((r) => [r.id, r.ids.length])).toEqual([['start', 11], ['beats', 12], ['songs', 14]]);
+  it('has four routes, each ending with a project, with the original three route lengths unchanged', () => {
+    expect(ROUTES.map((r) => [r.id, r.ids.length])).toEqual([['start', 11], ['beats', 12], ['songs', 14], ['patterns', 6]]);
     for (const r of ROUTES) {
       for (const id of r.ids) expect(ALL.some((l) => l.id === id), id).toBe(true);
       expect(ALL.find((l) => l.id === r.ids.at(-1))!.project, r.id).toBe(true);

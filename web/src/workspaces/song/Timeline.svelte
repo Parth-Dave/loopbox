@@ -891,7 +891,7 @@
     <div class="back top"></div>
     <div class="back side"></div>
     <div class="corner">
-      <ViewSwitch {phone} />
+      {#if phone}<ViewSwitch {phone} />{/if}
       {#if !phone}<SongFxPill />{/if}
     </div>
 

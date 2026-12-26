@@ -71,6 +71,7 @@
     onclick={() => panels.push({ id: 'download', title: 'Download', component: DownloadPanel, big: true })}
   >Download</MenuItem>
   <hr class="split" />
+  <p class="mgrp">Studio &amp; help</p>
   <MenuItem
     icon="home"
     data-more="home"
@@ -106,6 +107,7 @@
   >Show the starter hints</MenuItem>
   <MenuItem icon="moon" data-more="night" aria-pressed={ui.night} detail={ui.night ? 'On' : 'Off'} onclick={() => ui.toggleNight()}>Night mode</MenuItem>
   <MenuItem icon="feedback" more data-more="feedback" data-help="Tell us what went wrong, or what you'd like Loopbox to do." data-help-title="Send feedback" onclick={() => panels.push({ id: 'feedback', title: 'Send feedback', component: FeedbackPanel, props: { page: 'studio' } })}>Send feedback</MenuItem>
+  <p class="mgrp">Connect &amp; privacy</p>
   <MenuItem icon="sound" data-more="midi" data-help="Connect a MIDI keyboard, or pair your phone as a touch MIDI controller with live visualisation." data-help-title="MIDI & phone" onclick={() => panels.push({ id: 'midi', title: 'MIDI & phone', component: MidiPanel, props: {} })}>MIDI & phone</MenuItem>
   <MenuItem icon="privacy" more data-more="privacy" data-help="Where your songs are kept, and what Loopbox never does." data-help-title="Privacy" onclick={() => panels.push({ id: 'privacy', title: 'Privacy', component: PrivacyPanel })}>Privacy</MenuItem>
   {#if learnOpen}
@@ -128,6 +130,7 @@
 
 <style>
   .list { display: flex; flex-direction: column; min-width: 248px; }
+  .mgrp { margin: 4px 12px 2px; font: 700 10.5px var(--font-ui); text-transform: uppercase; letter-spacing: 0.07em; color: var(--mute); }
   .link-row { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px; border-top: 1px solid var(--edge); color: var(--ink); font: 700 12px var(--font-ui); text-decoration: none; }
   .link-row:hover { background: var(--cell); }
   .link-row.soon { color: var(--mute); }

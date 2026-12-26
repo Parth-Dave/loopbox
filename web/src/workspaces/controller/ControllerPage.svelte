@@ -12,8 +12,6 @@
   import { PhoneLinkClient, type LinkState } from '../../platform/midi';
   import { barHeightsFor, octaveNotesFor, visualParamsFor } from './controller-visual';
 
-  type CtrlTab = 'play' | 'blocks' | 'code';
-
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const BLACK_PCS = [1, 3, 6, 8, 10];
   const OCTAVE_MIN = -2;
@@ -50,10 +48,16 @@
   let recLabel = $state('');
   let playBar = $state(0);
   let desktopPlaying = $state(false);
-  let tab = $state<CtrlTab>('play');
+  let setupOpen = $state(false);
 
-  const MOVE_GROUPS = ['Time', 'Structure & chance', 'Stereo & cycles'] as const;
-  const codeMoveGroups = MOVE_GROUPS.map((g) => ({ group: g, items: STRUDEL_MOVES.filter((m) => m.group === g) }));
+  const SETUP_MOVES = ['fast2', 'slow2', 'rev', 'jux', 'euclid38', 'degrade']
+    .map((id) => STRUDEL_MOVES.find((m) => m.id === id)!)
+    .filter(Boolean);
+
+  function closeSetup(): void {
+    releaseAll();
+    setupOpen = false;
+  }
 
   const localCounts = new Map<number, number>();
   const pointers = new Map<number, { notes: number[]; chord: number | null; row?: string | number }>();
@@ -109,6 +113,15 @@
       : CONTROLLER_PAD_NOTES.map((p) => ({ ...p, row: undefined as string | undefined })),
   );
   const blockLabel = $derived(spec?.blockLabel ?? currentLabel);
+  // Full-rectangle drum pad grid (no half-empty orphan row), with Kick and Snare together on the bottom row.
+  const drumPadLayout = $derived.by(() => {
+    const core = ['kick', 'snare'].map((id) => drumPads.find((p) => p.row === id)).filter((p): p is NonNullable<typeof p> => !!p);
+    const rest = drumPads.filter((p) => p.row !== 'kick' && p.row !== 'snare');
+    const items = [...rest, ...core];
+    const n = items.length || 1;
+    const cols = n <= 3 ? n : n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
+    return { items, cols };
+  });
   const playingNow = $derived(desktopPlaying);
   const rateVal = $derived(spec?.recordRate ?? 0.5);
   const mirrorView = $derived.by(() => {
@@ -431,15 +444,13 @@
 <div class="ctrl" data-controller-page style={`--ink-track: var(--t-${inkName}, var(--t-cobalt));`}>
   <header class="top">
     <b class="brand">Loopbox</b>
-    <span class="status" data-ctrl-status>
-      <span class="conn-dot" class:ok={connState === 'open'} aria-hidden="true"></span>{connState === 'open' ? 'Connected' : statusText}
-    </span>
+    <span class="status" data-ctrl-status><span class="cdot" class:ok={connState === 'open'} aria-hidden="true"></span>{connState === 'open' ? 'Connected' : statusText}</span>
   </header>
 
   {#if connState !== 'open'}
     <section class="pair card" data-ctrl-pair>
       <h2>Connect to desktop</h2>
-      <p class="steps">On desktop open <b>More → MIDI &amp; phone → Pair a phone</b> and scan its QR code — or type the 6-letter code below. The phone connects by itself.</p>
+      <p class="steps">On desktop open <b>More → MIDI &amp; phone → Pair a phone</b> and scan its QR code — or type the 6-letter code below.</p>
       <div class="pair-row">
         <input
           data-ctrl-code
@@ -448,240 +459,196 @@
           placeholder="CODE"
           value={codeInput}
           oninput={(e) => (codeInput = e.currentTarget.value.toUpperCase())}
-          onkeydown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              void connect();
-            }
-          }}
+          onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void connect(); } }}
           autocomplete="off"
           autocapitalize="characters"
           spellcheck="false"
         />
-        <button type="button" class="cbtn" data-ctrl-connect onclick={() => void connect()} disabled={busy}>
-          {busy ? 'Connecting…' : 'Connect'}
-        </button>
+        <button type="button" class="cbtn" data-ctrl-connect onclick={() => void connect()} disabled={busy}>{busy ? 'Connecting…' : 'Connect'}</button>
       </div>
-      {#if errorText}
-        <p class="err" data-ctrl-error>{errorText}</p>
-      {/if}
+      {#if errorText}<p class="err" data-ctrl-error>{errorText}</p>{/if}
     </section>
   {:else}
     <div class="cab" data-ctrl-board>
-      <!-- One persistent transport bar on every tab, mirrored from desktop. -->
-      <section class="dock" aria-label="Desktop target and transport">
+      <section class="dock" aria-label="Target and transport">
         <div class="dock-top" data-ctrl-block>
           <span class="dot" class:rec={recOn} aria-hidden="true"></span>
           <b class="dock-name">{blockLabel}</b>
-          {#if spec?.bpm}<span class="btag" data-ctrl-bpm>{Math.round(spec.bpm)}</span>{/if}
+          {#if spec?.bpm}<span class="btag" data-ctrl-bpm>{Math.round(spec.bpm)} BPM</span>{/if}
+          <button type="button" class="setup-btn" data-ctrl-setup aria-expanded={setupOpen} onclick={() => (setupOpen = true)}>Setup</button>
         </div>
         <div class="dock-btns">
-          <button type="button" class="play-btn" class:on={playingNow} data-ctrl-transport aria-pressed={playingNow} onclick={toggleTransport}>
-            {playingNow ? 'Stop song' : 'Play'}
-          </button>
-          <button type="button" class="rec-btn" class:on={recOn} data-ctrl-rec aria-pressed={recOn} onclick={toggleRecord}>
-            <span class="rdot" aria-hidden="true"></span>{recOn ? 'Stop rec' : 'Record'}
-          </button>
+          <button type="button" class="play-btn" class:on={playingNow} data-ctrl-transport aria-pressed={playingNow} onclick={toggleTransport}>{playingNow ? 'Stop song' : 'Play'}</button>
+          <button type="button" class="rec-btn" class:on={recOn} data-ctrl-rec aria-pressed={recOn} onclick={toggleRecord}><span class="rdot" aria-hidden="true"></span>{recOn ? 'Stop rec' : 'Record'}</button>
         </div>
       </section>
-
-      <div class="tabs" role="tablist" aria-label="Controller mode">
-        <button type="button" role="tab" class:sel={tab === 'play'} aria-selected={tab === 'play'} data-ctrl-tab="play" onclick={() => { releaseAll(); tab = 'play'; }}>Play</button>
-        <button type="button" role="tab" class:sel={tab === 'blocks'} aria-selected={tab === 'blocks'} data-ctrl-tab="blocks" onclick={() => { releaseAll(); tab = 'blocks'; }}>Blocks</button>
-        <button type="button" role="tab" class:sel={tab === 'code'} aria-selected={tab === 'code'} data-ctrl-tab="code" onclick={() => { releaseAll(); tab = 'code'; }}>Code</button>
-      </div>
 
       {#if spec?.tracks?.length}
         <div class="tracks" data-ctrl-tracks role="group" aria-label="Instrument">
           {#each spec.tracks as t (t.id)}
-            <button
-              type="button"
-              class:sel={t.id === (currentTrack?.id ?? selectedTrackId)}
-              data-ctrl-track={t.id}
-              style={`--c: var(--t-${t.ink}, var(--t-cobalt));`}
-              onclick={() => selectTrack(t.id)}
-            >{t.label}</button>
+            <button type="button" class:sel={t.id === (currentTrack?.id ?? selectedTrackId)} data-ctrl-track={t.id} onclick={() => selectTrack(t.id)}>{t.label}</button>
           {/each}
         </div>
       {:else}
         <p class="hint" data-ctrl-no-spec>Choose an instrument on desktop</p>
       {/if}
 
-      {#if tab === 'play'}
-        <div class="pane play-pane" role="tabpanel">
-          {#if chordsAvailable || currentKind === 'notes'}
-            <div class="modes">
-              {#if chordsAvailable}
-                <button type="button" class="mode-btn" data-chord-mode aria-pressed={showChords} onclick={toggleChordMode}>
-                  {showChords ? 'Show keys' : 'Show chords'}
-                </button>
-              {/if}
-              {#if currentKind === 'notes' && !showChords}
-                {#if scaleKeys.length > 0}
-                  <span class="scap">{scaleKeys.length} scale rows</span>
-                {:else}
-                  <div class="oct">
-                    <button type="button" data-ctrl-oct-down aria-label="Octave down" onclick={() => shiftOctave(-1)} disabled={octaveShift <= OCTAVE_MIN}>−</button>
-                    <span class="oct-lbl">{octaveShift > 0 ? '+' : ''}{octaveShift}</span>
-                    <button type="button" data-ctrl-oct-up aria-label="Octave up" onclick={() => shiftOctave(1)} disabled={octaveShift >= OCTAVE_MAX}>+</button>
-                  </div>
-                {/if}
-              {/if}
-            </div>
-          {/if}
-
-          <section class="vis" data-ctrl-vis data-vis-kind={visual.kind} aria-label="Live instrument visualisation">
-            {#if visual.kind === 'drums'}
-              <div class="rings" data-vis-drums>
-                {#each drumPads as p (p.note)}
-                  <span class="ring" class:on={activeSet.has(p.note)} data-vis-ring={p.note}></span>
-                {/each}
-              </div>
-            {:else if visual.kind === 'strings'}
-              <svg class="strings" data-vis-strings viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Strings visualiser">
-                {#each stringPaths as d, i}
-                  <path class="string" class:on={activeCount > 0} data-vis-string={i} d={d} vector-effect="non-scaling-stroke" />
-                {/each}
-              </svg>
-            {:else}
-              <div class="bars" class:lit={activeCount > 0} data-vis-bars aria-hidden="true">
-                {#each bars as h, i}
-                  <span class="bar" data-vis-bar={i} style:height={`${Math.round(h * 100)}%`}></span>
-                {/each}
-              </div>
-            {/if}
-          </section>
-
-          {#if currentKind === 'drum'}
-            <div class="pads" data-ctrl-pads>
+      <div class="play" role="region" aria-label="Play {currentLabel}">
+        <section class="vis" data-ctrl-vis data-vis-kind={visual.kind} aria-label="Live instrument visualisation">
+          {#if visual.kind === 'drums'}
+            <div class="rings" data-vis-drums>
               {#each drumPads as p (p.note)}
-                <button
-                  type="button"
-                  class="dpad"
-                  class:lit={activeSet.has(p.note)}
-                  data-pad-midi={p.note}
-                  data-pad-row={p.row}
-                  onpointerdown={(e) => pressNote(e, p.note, velocityFromPosition(e), p.row)}
-                  onpointerup={releasePointer}
-                  onpointercancel={releasePointer}
-                  onpointerleave={releasePointer}
-                  onlostpointercapture={releasePointer}
-                  oncontextmenu={(e) => e.preventDefault()}
-                >{p.label}</button>
+                <span class="ring" class:on={activeSet.has(p.note)} data-vis-ring={p.note}></span>
               {/each}
             </div>
-          {:else if showChords}
-            <div class="chords" data-ctrl-chords>
-              {#each chords as ch, i (i)}
-                <button
-                  type="button"
-                  class="chord"
-                  class:down={chordHeld.includes(i)}
-                  data-chord={i}
-                  onpointerdown={(e) => pressChord(e, i, ch.notes)}
-                  onpointerup={releasePointer}
-                  onpointercancel={releasePointer}
-                  onpointerleave={releasePointer}
-                  onlostpointercapture={releasePointer}
-                  oncontextmenu={(e) => e.preventDefault()}
-                >{ch.label}</button>
+          {:else if visual.kind === 'strings'}
+            <svg class="strings" data-vis-strings viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Strings visualiser">
+              {#each stringPaths as d, i}
+                <path class="string" class:on={activeCount > 0} data-vis-string={i} d={d} vector-effect="non-scaling-stroke" />
               {/each}
-            </div>
-          {:else if scaleKeys.length > 0}
-            <div class="scalepad" data-ctrl-keys data-scale-keys>
-              {#each scaleKeys as k (k.row)}
-                <button
-                  type="button"
-                  class="scalekey"
-                  class:down={activeSet.has(k.pitch)}
-                  data-key-midi={k.pitch}
-                  data-key-row={k.row}
-                  onpointerdown={(e) => pressNote(e, k.pitch, velocityFromPosition(e), k.row)}
-                  onpointerup={releasePointer}
-                  onpointercancel={releasePointer}
-                  onpointerleave={releasePointer}
-                  onlostpointercapture={releasePointer}
-                  oncontextmenu={(e) => e.preventDefault()}
-                ><b>{noteName(k.pitch)}</b><small>{noteName(k.pitch)}{Math.floor(k.pitch / 12) - 1}</small></button>
-              {/each}
-            </div>
-          {:else}
-            <div class="fallback-pads" data-ctrl-keys>
-              {#each keyboardNotes as note (note)}
-                <button
-                  type="button"
-                  class="fpad"
-                  class:down={activeSet.has(note)}
-                  data-key-midi={note}
-                  onpointerdown={(e) => pressNote(e, note, velocityFromPosition(e))}
-                  onpointerup={releasePointer}
-                  onpointercancel={releasePointer}
-                  onpointerleave={releasePointer}
-                  onlostpointercapture={releasePointer}
-                  oncontextmenu={(e) => e.preventDefault()}
-                >{noteName(note)}</button>
-              {/each}
-            </div>
-          {/if}
-          <p class="chint" data-ctrl-rechint>{recOn ? `Recording into ${recLabel || blockLabel}` : `Playing ${currentLabel}${spec?.keyLabel ? ' · ' + spec.keyLabel : ''}`}</p>
-        </div>
-
-      {:else if tab === 'blocks'}
-        <div class="pane b-card" role="tabpanel">
-          <div class="b-head"><b>Block on desktop</b><span class="b-meta">{spec?.blockBars ? spec.blockBars + (spec.blockBars === 1 ? ' bar' : ' bars') : ''}{spec?.keyLabel ? ' · ' + spec.keyLabel : ''}</span></div>
-          {#if mirrorView}
-            <svg class="mirror" data-ctrl-mirror viewBox={`0 0 300 ${mirrorView.height}`} preserveAspectRatio="none" role="img" aria-label="Desktop block notes">
-              {#each mirrorView.rects as r, i (i)}
-                <rect x={r.x.toFixed(2)} y={r.y.toFixed(2)} width={r.w.toFixed(2)} height={r.h.toFixed(2)} rx="1.5" opacity={r.o} fill="var(--ink-track)" />
-              {/each}
-              {#if mirrorView.playX !== null}
-                <rect x={(mirrorView.playX - 1.5).toFixed(2)} y="0" width="3" height={mirrorView.height} class="playline" data-ctrl-playhead />
-              {/if}
             </svg>
-          {/if}
-
-          <p class="b-sub">Target block on desktop</p>
-          {#if spec?.trackBlocks && spec.trackBlocks.length > 0}
-            <div class="blockgrid">
-              {#each spec.trackBlocks as b (b.bar)}
-                <button
-                  type="button"
-                  class="bchip"
-                  class:sel={b.bar === spec.targetBar}
-                  data-ctrl-blockchip={b.bar}
-                  onclick={() => selectBlockChip(b.bar)}
-                >Bar {b.bar + 1}{b.bars > 1 ? `–${b.bar + b.bars}` : ''}</button>
+          {:else}
+            <div class="bars" class:lit={activeCount > 0} data-vis-bars aria-hidden="true">
+              {#each bars as h, i}
+                <span class="bar" data-vis-bar={i} style:height={`${Math.round(h * 100)}%`}></span>
               {/each}
             </div>
-          {:else}
-            <p class="hint">Click a block on desktop to target it.</p>
           {/if}
+        </section>
 
-          <div class="speed-row">
-            <span class="b-lbl">Record speed</span>
-            <div class="rates" role="group" aria-label="Recording speed">
-              <button type="button" class:sel={rateVal !== 1} data-ctrl-rate="0.5" aria-pressed={rateVal !== 1} onclick={() => setRecordRate(0.5)}>½×</button>
-              <button type="button" class:sel={rateVal === 1} data-ctrl-rate="1" aria-pressed={rateVal === 1} onclick={() => setRecordRate(1)}>1×</button>
+        {#if chordsAvailable || (currentKind === 'notes' && !showChords)}
+          <div class="modes">
+            {#if chordsAvailable}
+              <button type="button" class="mode-btn" data-chord-mode aria-pressed={showChords} onclick={toggleChordMode}>{showChords ? 'Keys' : 'Chords'}</button>
+            {/if}
+            <span class="scap">{currentKind === 'drum' ? '' : showChords ? 'Chord pads' : scaleKeys.length > 0 ? scaleKeys.length + ' scale keys' : ''}</span>
+          </div>
+        {/if}
+
+        {#if currentKind === 'drum'}
+          <div class="pads touch-grid" data-ctrl-pads style:grid-template-columns={`repeat(${drumPadLayout.cols}, minmax(0, 1fr))`}>
+            {#each drumPadLayout.items as p (p.note)}
+              <button
+                type="button"
+                class="dpad"
+                class:lit={activeSet.has(p.note)}
+                data-pad-midi={p.note}
+                data-pad-row={p.row}
+                onpointerdown={(e) => pressNote(e, p.note, velocityFromPosition(e), p.row)}
+                onpointerup={releasePointer}
+                onpointercancel={releasePointer}
+                onpointerleave={releasePointer}
+                onlostpointercapture={releasePointer}
+                oncontextmenu={(e) => e.preventDefault()}
+              >{p.label}</button>
+            {/each}
+          </div>
+        {:else if showChords}
+          <div class="chords touch-grid" data-ctrl-chords>
+            {#each chords as ch, i (i)}
+              <button
+                type="button"
+                class="chord"
+                class:down={chordHeld.includes(i)}
+                data-chord={i}
+                onpointerdown={(e) => pressChord(e, i, ch.notes)}
+                onpointerup={releasePointer}
+                onpointercancel={releasePointer}
+                onpointerleave={releasePointer}
+                onlostpointercapture={releasePointer}
+                oncontextmenu={(e) => e.preventDefault()}
+              >{ch.label}</button>
+            {/each}
+          </div>
+        {:else if scaleKeys.length > 0}
+          <div class="scalepad touch-grid" data-ctrl-keys data-scale-keys>
+            {#each scaleKeys as k (k.row)}
+              <button
+                type="button"
+                class="scalekey"
+                class:down={activeSet.has(k.pitch)}
+                data-key-midi={k.pitch}
+                data-key-row={k.row}
+                onpointerdown={(e) => pressNote(e, k.pitch, velocityFromPosition(e), k.row)}
+                onpointerup={releasePointer}
+                onpointercancel={releasePointer}
+                onpointerleave={releasePointer}
+                onlostpointercapture={releasePointer}
+                oncontextmenu={(e) => e.preventDefault()}
+              ><b>{noteName(k.pitch)}</b><small>{noteName(k.pitch)}{Math.floor(k.pitch / 12) - 1}</small></button>
+            {/each}
+          </div>
+        {:else}
+          <div class="fallback-pads touch-grid" data-ctrl-keys>
+            {#each keyboardNotes as note (note)}
+              <button
+                type="button"
+                class="fpad"
+                class:down={activeSet.has(note)}
+                data-key-midi={note}
+                onpointerdown={(e) => pressNote(e, note, velocityFromPosition(e))}
+                onpointerup={releasePointer}
+                onpointercancel={releasePointer}
+                onpointerleave={releasePointer}
+                onlostpointercapture={releasePointer}
+                oncontextmenu={(e) => e.preventDefault()}
+              >{noteName(note)}</button>
+            {/each}
+          </div>
+        {/if}
+        <p class="chint" data-ctrl-rechint>{recOn ? 'Recording into ' + (recLabel || blockLabel) : currentLabel + (spec?.keyLabel ? ' · ' + spec.keyLabel : '')}</p>
+      </div>
+
+      {#if setupOpen}
+        <div class="setup-wrap" role="presentation">
+          <div class="setup-bg" aria-hidden="true" onclick={closeSetup}></div>
+          <div class="setup" role="dialog" aria-label="Target and pattern setup" data-ctrl-setup-panel>
+            <header class="su-head"><b>Target &amp; pattern</b><button type="button" class="su-done" data-ctrl-setup-done onclick={closeSetup}>Done</button></header>
+            <div class="su-body">
+              <div class="su-card">
+                <p class="su-lbl">Live block pattern on desktop</p>
+                {#if mirrorView}
+                  <svg class="mirror" data-ctrl-mirror viewBox={`0 0 300 ${mirrorView.height}`} preserveAspectRatio="none" role="img" aria-label="Desktop block notes">
+                    {#each mirrorView.rects as r, i (i)}
+                      <rect x={r.x.toFixed(2)} y={r.y.toFixed(2)} width={r.w.toFixed(2)} height={r.h.toFixed(2)} rx="1.5" opacity={r.o} fill="var(--ink-track)" />
+                    {/each}
+                    {#if mirrorView.playX !== null}
+                      <rect x={(mirrorView.playX - 1.5).toFixed(2)} y="0" width="3" height={mirrorView.height} class="playline" data-ctrl-playhead />
+                    {/if}
+                  </svg>
+                {/if}
+                <p class="su-lbl">Switch target block</p>
+                {#if spec?.trackBlocks && spec.trackBlocks.length > 0}
+                  <div class="blockgrid">
+                    {#each spec.trackBlocks as b (b.bar)}
+                      <button type="button" class="bchip" class:sel={b.bar === spec.targetBar} data-ctrl-blockchip={b.bar} onclick={() => selectBlockChip(b.bar)}>Bar {b.bar + 1}{b.bars > 1 ? '–' + (b.bar + b.bars) : ''}</button>
+                    {/each}
+                  </div>
+                {:else}
+                  <p class="hint">Click a block on desktop to target it.</p>
+                {/if}
+                <div class="speed-row">
+                  <span class="su-lbl">Record speed</span>
+                  <div class="rates" role="group" aria-label="Recording speed">
+                    <button type="button" class="rate-b" class:sel={rateVal !== 1} data-ctrl-rate="0.5" aria-pressed={rateVal !== 1} onclick={() => setRecordRate(0.5)}>½×</button>
+                    <button type="button" class="rate-b" class:sel={rateVal === 1} data-ctrl-rate="1" aria-pressed={rateVal === 1} onclick={() => setRecordRate(1)}>1×</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="su-card">
+                <p class="su-lbl">Strudel pattern moves on {currentLabel}</p>
+                <pre class="c-code" data-ctrl-mini>{spec?.blockMini || 'silence'}</pre>
+                <div class="mgrid">
+                  {#each SETUP_MOVES as m (m.id)}
+                    <button type="button" class="mbtn" data-ctrl-move={m.id} title={m.hint} onclick={() => applyMove(m.id)}>
+                      <b>{m.label}</b><small>{m.strudel}</small>
+                    </button>
+                  {/each}
+                </div>
+              </div>
             </div>
           </div>
-          <p class="b-note">Clicking a block on desktop updates this phone; tapping a bar above also moves desktop's selection. Record and speed stay in sync.</p>
-        </div>
-
-      {:else}
-        <div class="pane c-card" role="tabpanel">
-          <div class="b-head"><b>Strudel pattern</b><span class="b-meta">on {blockLabel}</span></div>
-          <pre class="c-code" data-ctrl-mini>{spec?.blockMini || 'silence'}</pre>
-          <p class="c-legend">~ rest · *n repeat · &lt;a b&gt; cycle turns · @n hold · [..] group · (3,8) euclid</p>
-          {#each codeMoveGroups as g (g.group)}
-            <p class="c-group">{g.group}</p>
-            <div class="mgrid">
-              {#each g.items as m (m.id)}
-                <button type="button" class="mbtn" data-ctrl-move={m.id} title={m.hint} aria-label={`Apply ${m.hint}`} onclick={() => applyMove(m.id)}>
-                  <b>{m.label}</b><small>{m.strudel}</small>
-                </button>
-              {/each}
-            </div>
-          {/each}
         </div>
       {/if}
     </div>
@@ -691,7 +658,7 @@
 <style>
   .ctrl {
     --ink-track: var(--t-cobalt, #6278d6);
-    min-height: 100dvh;
+    height: 100dvh;
     max-width: 100%;
     box-sizing: border-box;
     padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
@@ -700,19 +667,21 @@
     font-family: var(--font-ui, system-ui, -apple-system, 'Segoe UI', sans-serif);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
+    overflow: hidden;
   }
   .ctrl *, .ctrl *::before, .ctrl *::after { box-sizing: border-box; }
   button { touch-action: manipulation; cursor: pointer; }
   button:disabled { opacity: 0.45; cursor: default; }
 
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
   .brand { font: 700 17px var(--font-slab, system-ui, sans-serif); letter-spacing: 0.02em; }
-  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--mute, #62677d); overflow-wrap: anywhere; text-align: right; }
-  .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); display: inline-block; }
-  .conn-dot.ok { background: var(--t-sage, #58a87c); }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--mute, #62677d); }
+  .cdot { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); display: inline-block; }
+  .cdot.ok { background: var(--t-sage, #58a87c); }
 
   .card { background: var(--card, #f8f7f3); border: 1.5px solid var(--edge, #cfccc2); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .pair { flex: none; }
   .pair h2 { margin: 0; font-size: 16px; }
   .pair p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mute, #62677d); }
   .pair-row { display: flex; gap: 8px; }
@@ -720,13 +689,14 @@
   .cbtn { flex: none; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--paper); font: 700 14px var(--font-ui, sans-serif); }
   .err { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--hot, #e58aa8) 22%, transparent); color: var(--ink) !important; }
 
-  .cab { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-  .dock { display: flex; flex-direction: column; gap: 7px; padding: 9px 10px; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--card); }
+  .cab { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dock { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--card); }
   .dock-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
   .dock-top .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-track); flex: none; }
-  .dock-top .dot.rec { background: var(--rose, #e58aa8); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose, #e58aa8) 30%, transparent); }
+  .dock-top .dot.rec { background: var(--rose, #e58aa8); }
   .dock-name { flex: 1 1 auto; min-width: 0; font: 700 13.5px var(--font-ui, system-ui, sans-serif); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btag { font: 700 11px ui-monospace, monospace; color: var(--mute); flex: none; }
+  .btag { font: 600 11px ui-monospace, monospace; color: var(--mute); flex: none; }
+  .setup-btn { flex: none; padding: 4px 10px; border: 1.5px solid var(--edge); border-radius: 999px; background: var(--paper); color: var(--ink); font: 700 11.5px var(--font-ui, sans-serif); }
   .dock-btns { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; }
   .play-btn { min-height: 42px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); font: 700 14px var(--font-ui, sans-serif); }
   .play-btn.on { background: var(--t-sage, #8fc7b5); }
@@ -735,72 +705,67 @@
   .rec-btn.on { background: var(--rose, #e58aa8); color: var(--ink); border-color: var(--rose, #e58aa8); }
   .rec-btn.on .rdot { background: var(--ink); }
 
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border: 1.5px solid var(--edge); border-radius: 11px; background: var(--card); }
-  .tabs button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 700 13px var(--font-ui, system-ui, sans-serif); }
-  .tabs button.sel { background: var(--ink); color: var(--paper); }
+  .tracks { flex: none; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .tracks button { flex: none; white-space: nowrap; min-height: 30px; padding: 4px 11px; border: 1.5px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 12px var(--font-ui, system-ui, sans-serif); }
+  .tracks button.sel { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
 
-  .tracks { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
-  .tracks button { flex: none; white-space: nowrap; min-height: 32px; padding: 5px 11px; border: 1.5px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 12px var(--font-ui, system-ui, sans-serif); }
-  .tracks button.sel { background: color-mix(in srgb, var(--c, var(--ink-track)) 25%, var(--card)); border-color: var(--c, var(--ink-track)); font-weight: 700; }
-
-  .pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .modes { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-  .mode-btn { min-height: 30px; padding: 4px 11px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: 700 12px var(--font-ui, sans-serif); }
-  .scap { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--mute); }
-  .oct { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-  .oct button { width: 28px; height: 28px; border: 1.5px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--ink); font-weight: 700; }
-  .oct-lbl { font: 700 11px ui-monospace, monospace; color: var(--mute); }
-
-  .vis { padding: 6px 8px; border: 1.5px solid var(--edge); border-radius: 11px; background: var(--card); display: flex; align-items: center; justify-content: center; min-height: 44px; }
-  .rings { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; justify-items: center; width: 100%; }
-  .ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink-track) 50%, transparent); background: color-mix(in srgb, var(--ink-track) 12%, transparent); transition: transform var(--t-press), background var(--t-press); }
+  .play { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .vis { flex: none; padding: 5px 8px; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--card); display: flex; align-items: center; justify-content: center; min-height: 38px; }
+  .rings { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; justify-items: center; width: 100%; }
+  .ring { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink-track) 50%, transparent); background: color-mix(in srgb, var(--ink-track) 12%, transparent); transition: transform var(--t-press), background var(--t-press); }
   .ring.on { background: var(--ink-track); transform: scale(1.2); }
-  .strings { display: block; width: 100%; height: 34px; }
+  .strings { display: block; width: 100%; height: 30px; }
   .string { fill: none; stroke: var(--ink-track); stroke-width: 1.8; opacity: 0.3; transition: opacity var(--t-press); }
   .string.on { opacity: 0.95; }
-  .bars { display: flex; align-items: flex-end; gap: 3px; width: 100%; height: 34px; }
+  .bars { display: flex; align-items: flex-end; gap: 3px; width: 100%; height: 30px; }
   .bar { flex: 1 1 auto; min-height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ink-track) 40%, transparent); transition: height var(--t-press); }
   .bars.lit .bar { background: var(--ink-track); }
 
+  .modes { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
+  .mode-btn { min-height: 28px; padding: 3px 11px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: 700 11.5px var(--font-ui, sans-serif); }
+  .scap { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--mute); }
+
+  .touch-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(54px, 1fr); }
   .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .dpad { min-height: 72px; padding: 6px 4px; border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 12px; background: var(--card); color: var(--ink); font: 700 12px/1.2 var(--font-ui, system-ui, sans-serif); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform var(--t-press), background var(--t-press); }
-  .dpad.lit { background: var(--ink-track); color: var(--ink); transform: scale(0.96); }
+  .dpad { min-height: 56px; padding: 6px 4px; border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 13px; background: var(--card); color: var(--ink); font: 700 13px/1.2 var(--font-ui, system-ui, sans-serif); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform var(--t-press), background var(--t-press); }
+  .dpad.lit { background: var(--ink-track); color: var(--ink); transform: scale(0.97); }
   .chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .chord { min-height: 68px; padding: 6px 4px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--ink); font: 700 15px var(--font-ui, sans-serif); touch-action: none; user-select: none; }
+  .chord { min-height: 56px; padding: 6px 4px; border: 2px solid var(--ink); border-radius: 13px; background: var(--card); color: var(--ink); font: 700 16px var(--font-ui, sans-serif); touch-action: none; user-select: none; }
   .chord.down { background: var(--ink-track); }
   .scalepad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .scalekey { min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 13px; background: var(--card); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform var(--t-press), background var(--t-press); }
-  .scalekey b { font: 700 22px var(--font-ui, system-ui, sans-serif); }
-  .scalekey small { font: 600 11px var(--font-ui, sans-serif); color: var(--mute); }
-  .scalekey.down { background: var(--ink-track); transform: scale(0.96); }
+  .scalekey { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 14px; background: var(--card); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform var(--t-press), background var(--t-press); }
+  .scalekey b { font: 700 24px var(--font-ui, system-ui, sans-serif); }
+  .scalekey small { font: 600 11.5px var(--font-ui, sans-serif); color: var(--mute); }
+  .scalekey.down { background: var(--ink-track); transform: scale(0.97); }
   .scalekey.down small { color: var(--ink); }
   .fallback-pads { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
   .fpad { min-height: 54px; border: 1.5px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--ink); font: 700 11px var(--font-ui, sans-serif); touch-action: none; }
   .fpad.down { background: var(--ink-track); }
-  .chint { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--mute); text-align: center; }
+  .chint { flex: none; margin: 0; font-size: 11.5px; font-weight: 600; color: var(--mute); text-align: center; }
 
-  .b-card, .c-card { padding: 12px; border: 1.5px solid var(--edge); border-radius: 13px; background: var(--card); }
-  .b-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; font-size: 13px; }
-  .b-meta { font-size: 11px; font-weight: 600; color: var(--mute); overflow-wrap: anywhere; }
+  .setup-wrap { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; }
+  .setup-bg { position: absolute; inset: 0; background: rgba(29, 33, 53, 0.35); }
+  .setup { position: relative; max-height: 82dvh; display: flex; flex-direction: column; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--paper, #eeece6); overflow: hidden; }
+  .su-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1.5px solid var(--edge); background: var(--card); font: 700 14px var(--font-ui, sans-serif); }
+  .su-done { min-height: 32px; padding: 5px 13px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--ink); color: var(--paper); font: 700 12px var(--font-ui, sans-serif); }
+  .su-body { overflow-y: auto; padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .su-card { display: flex; flex-direction: column; gap: 8px; padding: 11px; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--card); }
+  .su-lbl { margin: 0; font: 700 11.5px var(--font-ui, sans-serif); color: var(--mute); }
   .mirror { display: block; width: 100%; background: var(--paper); border: 1px solid var(--edge); border-radius: 9px; }
   .playline { fill: var(--hot, #e58aa8); }
-  .b-sub, .b-lbl { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--mute); }
   .blockgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .bchip { min-height: 38px; padding: 6px 8px; border: 1.5px solid var(--edge); border-radius: 9px; background: var(--paper); color: var(--ink); font: 700 12px var(--font-ui, sans-serif); }
+  .bchip { min-height: 36px; padding: 5px 8px; border: 1.5px solid var(--edge); border-radius: 9px; background: var(--paper); color: var(--ink); font: 700 12px var(--font-ui, sans-serif); }
   .bchip.sel { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .speed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .speed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .rates { display: flex; border: 1.5px solid var(--edge); border-radius: 9px; overflow: hidden; }
-  .rates button { min-width: 46px; min-height: 34px; border: 0; background: var(--paper); color: var(--ink); font: 700 13px var(--font-ui, sans-serif); }
-  .rates button.sel { background: var(--ink); color: var(--paper); }
-  .b-note, .hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--mute); }
-
-  .c-code { margin: 0; padding: 9px 10px; border-radius: 9px; background: var(--paper); color: var(--ink); font: 500 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 120px; overflow-y: auto; }
-  .c-legend { margin: 0; font-size: 10.5px; line-height: 1.4; color: var(--mute); }
-  .c-group { margin: 4px 0 -4px; font-size: 11px; font-weight: 700; color: var(--ink); }
+  .rate-b { min-width: 46px; min-height: 32px; border: 0; background: var(--paper); color: var(--ink); font: 700 13px var(--font-ui, sans-serif); }
+  .rate-b.sel { background: var(--ink); color: var(--paper); }
+  .hint { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--mute); }
+  .c-code { margin: 0; padding: 7px 8px; border-radius: 8px; background: var(--paper); color: var(--ink); font: 500 10.5px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 72px; overflow-y: auto; }
   .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .mbtn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 48px; padding: 6px 8px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--paper); color: var(--ink); text-align: left; transition: transform var(--t-press), background var(--t-press); }
+  .mbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--paper); color: var(--ink); text-align: left; }
   .mbtn b { font: 700 11.5px var(--font-ui, sans-serif); }
-  .mbtn small { font: 500 9.5px/1.2 ui-monospace, monospace; color: var(--mute); overflow-wrap: anywhere; }
+  .mbtn small { font: 500 9.5px var(--font-mono, monospace); color: var(--mute); overflow-wrap: anywhere; }
   .mbtn:active { background: var(--ink); color: var(--paper); }
   .mbtn:active small { color: var(--paper); }
 </style>

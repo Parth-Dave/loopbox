@@ -22,6 +22,46 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-26',
     label: '26 December 2026',
+    badge: 'Newest',
+    title: 'A calmer Studio, a one-screen phone instrument, and Patterns & Strudel lessons',
+    summary:
+      'We stepped back and cleaned up the whole interface from scratch: one switch in Studio instead of stacked ones, one block editor with a Steps | Code switch, a phone that is simply a touch instrument with one Setup sheet, and a brand-new Strudel lesson track in Learn.',
+    highlights: [
+      {
+        area: 'Studio',
+        title: 'One switch, one editor — less clutter everywhere',
+        detail: 'Studio’s desktop switch is now one clean Timeline · Mix · Code bar. Picking a block opens one calm inspector with its own Steps | Code switch and a clean two-row header — no chips overlapping the title, no 40-button popover covering your song. In whole-song Code view the step editor steps aside so code fills the screen.',
+      },
+      {
+        area: 'Code & Strudel',
+        title: 'Readable, idiomatic Strudel loops and calmer pattern moves',
+        detail: 'Blocks write compact comma-separated mini-notation like s("bd ~ sd ~, hh*8") instead of stacks of separate calls, so Code view, block code and Learn all read like real Strudel. Pattern moves show 6 friendly favourites (Double, Reverse, Stereo and more) with more folded away and starters in one swipeable row.',
+      },
+      {
+        area: 'Phone & MIDI',
+        title: 'Phone is now simply a touch instrument',
+        detail: 'When paired (by QR code, link or code), your phone shows one clean instrument screen: target and Play/Record bar on top, slim instrument chips, and big expanding pads or scale keys with the live visualiser. Switching target block, Record speed and Strudel pattern moves sit in one tidy Setup bottom sheet opened from the Setup button.',
+      },
+      {
+        area: 'Phone & MIDI',
+        title: 'Matching monitors and a desktop phone chip',
+        detail: 'Desktop’s live input monitor mirrors the phone’s exact scale keys or visible drum rows in the same order. While a phone is connected, a small Phone chip appears in the desktop Studio top bar to reopen MIDI & phone without hunting through More.',
+      },
+      {
+        area: 'Learn',
+        title: 'New Patterns & Strudel area and Patterns & code route in Learn',
+        detail: 'Six new hands-on lessons (Rhythm in words, Brackets and holds, Evenly spread, Fast reverse stereo, Chance and change, and the project Your pattern loop) teach mini-notation and Strudel transformations on real code blocks. Every lesson draws a 3-cycle pattern preview from real queryArc so you can see loops change across bars.',
+      },
+      {
+        area: 'Learn',
+        title: 'Cleaner Learn map and readable In Strudel cards',
+        detail: 'Learn’s map now has area filter pills to focus on one topic or browse all 6 areas in balanced columns, and lessons are no longer greyed out to look locked. The In Strudel card on grid lessons wraps cleanly instead of clipping code, and Strudel lessons edit the real pattern directly.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-26',
+    label: '26 December 2026',
     badge: 'Latest',
     title: 'Built on Strudel, live code, and your phone as a MIDI controller',
     summary:

@@ -42,7 +42,8 @@
   import EffectChips from '../effects/EffectChips.svelte';
   import { openEffectPicker } from '../effects/open';
   import { blockChips } from '../effects/text';
-  import { openBlockCode, openChords, openDrumRows, openInstrument } from './open';
+  import { openChords, openDrumRows, openInstrument } from './open';
+  import BlockCodePanel from './BlockCodePanel.svelte';
   import MiniBlock from '../../kit/MiniBlock.svelte';
   import { blockPicture } from './picture';
 
@@ -469,36 +470,32 @@
     <div class="hd">
       <MiniBlock marks={block && track ? blockPicture(block, track) : undefined} ink={def?.ink ?? 'cobalt'} muted={!block || !block.on} />
       <h3 class="t-h"><span class="where">{text}</span>{#if facts}<small>{facts}</small>{/if}</h3>
-      {#if block}
-        <span class="controls">
-          <Chip
-            pressed={recording}
-            aria-label="Record notes"
-            data-record-notes
-            data-help="Loops this block for recording. While playing, a number key or note-row tap lands on the nearest step."
-            data-help-title="Record"
-            onclick={() => act('record')}
-          ><i class="rec" class:active={recording}></i>Record</Chip>
-          <Chip
-            pressed={looping}
-            disabled={recording}
-            aria-label="Loop this bar"
-            data-help="Keeps playing just this block over and over while you work on it, instead of the whole song."
-            data-help-title="Loop"
-            onclick={() => playback.setLoop(looping ? null : { start: block.start, bars: block.bars })}
-          >{looping ? 'Looping' : 'Loop'}</Chip>
-          <Chip
-            pressed={block.code !== undefined}
-            aria-label="Edit block in Strudel code"
-            data-notes-strudel
-            data-help="See and edit this block as a Strudel pattern, or apply Strudel transformations."
-            data-help-title="Strudel code"
-            onclick={() => { if (track && block) openBlockCode(track.id, block.id); }}
-          >Strudel</Chip>
-        </span>
-      {/if}
       {#if sheet}<button type="button" class="done" onclick={() => panels.close('done')}>Done</button>{/if}
     </div>
+    {#if block}
+      <div class="controls">
+        <Chip
+          pressed={recording}
+          aria-label="Record notes"
+          data-record-notes
+          data-help="Loops this block for recording. While playing, a number key or note-row tap lands on the nearest step."
+          data-help-title="Record"
+          onclick={() => { ui.notesMode = 'steps'; act('record'); }}
+        ><i class="rec" class:active={recording}></i>Record</Chip>
+        <Chip
+          pressed={looping}
+          disabled={recording}
+          aria-label="Loop this bar"
+          data-help="Keeps playing just this block over and over while you work on it, instead of the whole song."
+          data-help-title="Loop"
+          onclick={() => playback.setLoop(looping ? null : { start: block.start, bars: block.bars })}
+        >{looping ? 'Looping' : 'Loop'}</Chip>
+        <span class="nmode" role="radiogroup" aria-label="Block editor mode" data-notes-mode>
+          <button type="button" role="radio" aria-checked={ui.notesMode === 'steps'} class:on={ui.notesMode === 'steps'} data-nmode="steps" onclick={() => (ui.notesMode = 'steps')}>Steps</button>
+          <button type="button" role="radio" aria-checked={ui.notesMode === 'code'} class:on={ui.notesMode === 'code'} data-nmode="code" data-notes-strudel data-help="See and edit this block as a Strudel pattern, or apply Strudel moves." data-help-title="Strudel code" onclick={() => (ui.notesMode = 'code')}>Code</button>
+        </span>
+      </div>
+    {/if}
   </header>
 {/snippet}
 
@@ -521,6 +518,9 @@
     {@render heading(
       `${trackName(song, track)}, ${block.bars > 1 ? `bars ${two(block.start + 1)} to ${two(block.start + block.bars)}` : `bar ${two(block.start + 1)}`}${block.on ? '' : ' (muted)'}`,
     )}
+    {#if ui.notesMode === 'code'}
+      <BlockCodePanel trackId={track.id} blockId={block.id} inline />
+    {:else}
     {#if recording}
       <div class="record-tools" role="group" aria-label="Recording controls">
         <div class="record-actions">
@@ -762,6 +762,7 @@
         <Button data-help="Removes every note in this block." data-help-title="Clear" onclick={() => cmd.tool(track.id, block.id, 'clear')}>Clear</Button>
       </div>
     {/if}
+    {/if}
   {/if}
 </div>
 
@@ -793,8 +794,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .controls { margin-left: auto; flex: none; display: flex; gap: 4px; }
-  .controls :global(.chip) { padding-inline: 6px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .controls :global(.chip) { padding-inline: 8px; }
+  .nmode { margin-left: auto; display: inline-flex; border: 1.5px solid var(--ink); border-radius: 9px; overflow: hidden; }
+  .nmode button { border: 0; background: var(--card); color: var(--ink); font: 700 11.5px var(--font-ui); padding: 4px 10px; min-height: 25px; cursor: pointer; }
+  .nmode button.on { background: var(--ink); color: var(--paper); }
   .rec { width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor; }
   .rec.active { background: var(--hot); border-color: var(--hot); }
   .note-keys, .note-hints { min-width: 0; }
