@@ -37,7 +37,8 @@ test('home footer: a problem is sent with the page and nothing else, then thanks
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({ k: 'problem', w: 'Play makes no sound on my phone', p: 'home', hp: '' });
   expect(sent[0].s).toBeUndefined();
-  expect(sent[0].ms).toBeGreaterThanOrEqual(3000);
+  // Send unlocks on a 3000 ms timer; the elapsed timestamp in the click handler can land 1–2 ms under 3000.
+  expect(sent[0].ms).toBeGreaterThanOrEqual(2950);
   await press(page, info, panel.getByRole('button', { name: 'Send another' }));
   await expect(panel.locator('[data-feedback-words]')).toHaveValue('');
 });
