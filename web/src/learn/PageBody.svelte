@@ -22,6 +22,7 @@
   import { claim } from './keys.svelte';
   import Part from './Part.svelte';
   import Rich from './Rich.svelte';
+  import StrudelLine from './StrudelLine.svelte';
 
   interface Props {
     page: Page;
@@ -188,6 +189,8 @@
     {#if !wide}{@render whyOff()}{/if}
   </div>
 
+  <StrudelLine {song} />
+
   <div class="side">
     {#if goals}
       <div class="goals" data-goals>
@@ -237,6 +240,7 @@
     .try .head { grid-area: head; }
     .try .parts { grid-area: parts; }
     .try .side { grid-area: side; padding-top: 4px; }
-    .pb:not(.try) .parts { max-width: 640px; }
+    .try :global(.strudel-line) { grid-column: 1; min-width: 0; }
+    .pb:not(.try) .parts, .pb:not(.try) :global(.strudel-line) { max-width: 640px; }
   }
 </style>

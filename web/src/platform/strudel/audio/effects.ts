@@ -1,10 +1,12 @@
-/* Event insert effects plus shared sends. Sends outlive the note, so a drum on
-   a single step can echo or ring in the next bar without changing other drums. */
+/* Event insert effects plus per-track sends. Sends outlive the note, so a drum on
+   a single step can echo or ring in the next bar without changing other drums.
+   Each track's sends return through its channel gain, so its tails follow mute,
+   solo and volume live. */
 import { CHOP_RATES, HALL_SIZES, choiceIndex, crushLevels, echoTimeIndex, muffleHz } from '../../../core/audio/effects/sound';
 import { band, expo, settingOf, SLOPES } from '../../../core/audio/instruments/params';
 import type { InstrumentDef, SoundSettings } from '../../../core/audio/instruments/types';
 import type { Heard } from '../../../core/song/effects';
-import { clamp, db, number, type HapValue, type Voice } from './voices';
+import { clamp, number, type HapValue, type Voice } from './voices';
 
 export type Effects = ReadonlyMap<string, Heard>;
 
@@ -114,7 +116,7 @@ function move(param: AudioParam, t: number, length: number, fn: (elapsed: number
 }
 
 export function inserts(voice: Voice, t: number, duration: number, def: InstrumentDef, sound: SoundSettings,
-  value: HapValue, effects: Effects, sends: Sends, volumeDb: number): AudioNode {
+  value: HapValue, effects: Effects, sends: Sends): AudioNode {
   let node: AudioNode = voice.node;
   const ctx = node.context;
   const beat = number(value.beat);
@@ -243,13 +245,13 @@ export function inserts(voice: Voice, t: number, duration: number, def: Instrume
     node = node.connect(pan);
   }
   const send = setting('echo') ** 2;
-  const wet = volumeDb <= -36 ? 0 : db(volumeDb) * Math.SQRT1_2;
+  // Sends return into the channel gain, which already applies track volume and mute/solo.
   const echo = value.delay ?? (amount('echo') ? .2 + amount('echo') * .7 : send * .4);
   if (echo > 0) {
     const delay = [.25, .5, .75, 1, 2][echoTimeIndex(extra('echo'))]! * spb;
-    sends.echo(node, wet * echo, number(value.delaytime, delay), number(value.delayfeedback, amount('echo') ? .42 : .3));
+    sends.echo(node, echo, number(value.delaytime, delay), number(value.delayfeedback, amount('echo') ? .42 : .3));
   }
   const room = value.room ?? (amount('hall') ? .8 * amount('hall') : send * .4);
-  if (room > 0) sends.room(node, wet * room, choiceIndex(clamp(number(value.roomsize, extra('hall'))), 3));
+  if (room > 0) sends.room(node, room, choiceIndex(clamp(number(value.roomsize, extra('hall'))), 3));
   return node;
 }

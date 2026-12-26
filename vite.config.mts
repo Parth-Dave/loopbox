@@ -52,10 +52,29 @@ function studioPage(): Plugin {
   };
 }
 
+/** The What's new & Changelog page as static HTML copies, so /whats-new and /changelog work on plain static hosts too. */
+function whatsNewPage(): Plugin {
+  return {
+    name: 'loopbox-whatsnew-page',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const home = bundle['index.html'];
+      if (!home || home.type !== 'asset') return;
+      const html = String(home.source)
+        .replace(/<title>[^<]*<\/title>/, "<title>What's new · Loopbox</title>")
+        .replace('<link rel="canonical" href="https://loopbox.party/">', '<link rel="canonical" href="https://loopbox.party/whats-new">');
+      this.emitFile({ type: 'asset', fileName: 'whats-new.html', source: html });
+      this.emitFile({ type: 'asset', fileName: 'changelog.html', source: html });
+    },
+  };
+}
+
+// /controller gets its own self-contained controller.html (scripts/build-controller.mjs, run after vite build).
+
 export default defineConfig(({ mode }) => ({
   root: 'web',
   publicDir: 'static',
-  plugins: [svelte(), ...(mode === 'live' ? [livePage()] : []), studioPage()],
+  plugins: [svelte(), ...(mode === 'live' ? [livePage()] : []), studioPage(), whatsNewPage()],
   define: {
     // Learn is open on staging and live since 2026-12-07 (TASK-017).
     __LEARN_OPEN__: 'true',

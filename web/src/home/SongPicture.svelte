@@ -9,7 +9,7 @@
   import { blockAt } from '../core/song/actions';
   import type { Song } from '../core/song/types';
   import type { Marks } from '../kit/Block.svelte';
-  import { blockPicture } from '../workspaces/song/picture';
+  import { blockPicture } from '../core/song/picture';
 
   let { song, bars = 8, rows = 4 }: { song?: Song; bars?: number; rows?: number } = $props();
 

@@ -35,8 +35,26 @@ export const SCALE_KEY = /^[a-gA-G][#b]?[0-8]?:[a-z]+$/;
 const starts = new Set(['s', 'sound', 'note', 'n', 'stack', 'cat', 'slowcat', 'fastcat', 'seq']);
 const controls = new Set([
   's', 'sound', 'note', 'n', 'gain', 'velocity', 'pan', 'clip', 'legato', 'attack', 'release',
-  'decay', 'sustain', 'lpf', 'hpf', 'cutoff', 'delay', 'room', 'scale', 'bank', ...PACK.controls
+  'decay', 'sustain', 'lpf', 'hpf', 'cutoff', 'delay', 'room', 'scale', 'bank',
+  // Extra Strudel sound controls that Loopbox's StrudelAudio/inserts actually render:
+  'tremolo', 'tremolodepth', 'phaserrate', 'phaserdepth', 'delaytime', 'delayfeedback', 'roomsize', 'speed',
+  ...PACK.controls
 ]);
+/** Bounds for numeric sound controls beyond a plain number: [min, max, integer]. */
+const CONTROL_BOUNDS: Record<string, [number, number, boolean]> = {
+  tremolo: [0.1, 32, false],
+  tremolodepth: [0, 1, false],
+  phaserrate: [0.01, 32, false],
+  phaserdepth: [0, 1, false],
+  delaytime: [0.01, 4, false],
+  delayfeedback: [0, 0.9, false],
+  roomsize: [0, 1, false],
+  speed: [0.125, 8, false],
+  gain: [0, 8, false],
+  pan: [0, 1, false],
+  velocity: [0, 4, false],
+  clip: [0, 8, false],
+};
 const transforms = new Set(['fast', 'slow', 'ply', 'late', 'early', 'degradeBy', 'swingBy', 'euclid', 'iter', 'add', 'sub']);
 const simple = new Set(['rev', 'palindrome']);
 const transformsByCycle = new Set(['every', 'lastOf', 'firstOf']);
@@ -44,7 +62,7 @@ const transformsByCycle = new Set(['every', 'lastOf', 'firstOf']);
 function boundedMini(value: string): string {
   // Mini-notation expands a hit multiplier before queryArc returns. Bound that work
   // before parsing. Ranges, arbitrary tempo expressions and nested repeats stay out.
-  if (value.length > 4096 || !/^[\w\s#.,:<>~*@[\]()?!/|-]+$/.test(value) || value.includes('..')) {
+  if (value.length > 4096 || !/^[\w\s#.,:<>~*@[\]()?!/|{}-]+$/.test(value) || value.includes('..')) {
     throw Error('Use a short mini-notation pattern, with ~ for a rest.');
   }
   let depth = 0;
@@ -59,8 +77,8 @@ function boundedMini(value: string): string {
       if (!(Number.isInteger(n) && n >= 1 && n <= 64)) throw Error('Use a whole divisor from 1 to 64.');
     }
     for (const c of token) {
-      if ('[<('.includes(c)) depth++;
-      if (']>)'.includes(c)) depth--;
+      if ('[{<('.includes(c)) depth++;
+      if (']}>)'.includes(c)) depth--;
       if (depth < 0 || depth > 8) throw Error('Check the brackets or simplify this group.');
     }
     cost++;
@@ -144,7 +162,16 @@ export function readPattern(code: string): { pattern: StrudelPattern } | { probl
       if (!(pattern instanceof core.Pattern)) throw Error('Start with s(), note(), n() or stack().');
       if (simple.has(name) && !args.length) return pattern[name]();
       if (transformsByCycle.has(name) && args.length === 2 && Number.isInteger(a) && a >= 1 && a <= 64 && b === REV) return pattern[name](a, core.rev);
+      if (name === 'jux' && args.length === 1 && a === REV) return pattern.jux((p: StrudelPattern) => p.rev());
+      if ((name === 'struct' || name === 'mask') && args.length === 1 && typeof a === 'string') {
+        // `a` already passed boundedMini above, so its length, nesting and repeats are bounded.
+        return pattern[name](mini(a));
+      }
       if (controls.has(name) && args.length === 1 && ['number','string'].includes(typeof a)) {
+        const bounds = CONTROL_BOUNDS[name];
+        if (bounds && (typeof a !== 'number' || a < bounds[0] || a > bounds[1] || (bounds[2] && !Number.isInteger(a)))) {
+          throw Error('Use a number from ' + bounds[0] + ' to ' + bounds[1] + ' for ' + name + '().');
+        }
         if (name === 'scale' && (typeof a !== 'string' || !SCALE_KEY.test(a))) throw Error('Use a key like C:minor or C3:minor.');
         if (['s','sound','bank'].includes(name) && typeof a !== 'string') throw Error('Use a sound name in quotes.');
         return pattern[name](a);
@@ -153,6 +180,7 @@ export function readPattern(code: string): { pattern: StrudelPattern } | { probl
         if (['ply','fast','slow','iter','euclid'].includes(name) && !(Number.isInteger(a) && a >= 1 && a <= 64)) throw Error('Use a whole number from 1 to 64.');
         if (['swingBy','euclid'].includes(name) && !(Number.isInteger(b) && b >= 1 && b <= 64)) throw Error('Use 1 to 64 divisions.');
         if (name === 'euclid' && a > b) throw Error('Use fewer hits than steps.');
+        if (['late', 'early', 'degradeBy', 'swingBy'].includes(name) && !(a >= 0 && a <= 1)) throw Error(`Use a fraction from 0 to 1 for ${name}().`);
         if (['fast','ply','euclid'].includes(name)) density *= name === 'euclid' ? b : a;
         if (density > 1024) throw Error('Too many events in one bar.');
         return pattern[name](...args);

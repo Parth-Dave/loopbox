@@ -36,10 +36,12 @@
 
   // Where Learn is not open yet (the live site), its address shows the home page instead.
   const isLearnRoute = $derived(learnOpen && (route.path === '/learn' || route.hash === '#learn'));
+  const isControllerRoute = $derived(route.path === '/controller' || route.path === '/controller.html' || route.hash === '#controller');
+  const isWhatsNewRoute = $derived(route.path === '/whats-new' || route.path === '/changelog' || route.hash === '#whats-new' || route.hash === '#changelog');
   const page = $derived(
-    isLearnRoute ? 'learn' : route.hash === '#gallery' ? 'gallery' : route.hash === '#soundcheck' ? 'soundcheck' : route.path === '/studio' ? 'app' : route.path === '/metrics' ? 'metrics' : 'home',
+    isControllerRoute ? 'controller' : isWhatsNewRoute ? 'whatsnew' : isLearnRoute ? 'learn' : route.hash === '#gallery' ? 'gallery' : route.hash === '#soundcheck' ? 'soundcheck' : route.path === '/studio' ? 'app' : route.path === '/metrics' ? 'metrics' : 'home',
   );
-  const TITLES: Record<string, string> = { home: 'Loopbox', learn: 'Learn · Loopbox', metrics: 'Metrics · Loopbox' };
+  const TITLES: Record<string, string> = { home: 'Loopbox', learn: 'Learn · Loopbox', metrics: 'Metrics · Loopbox', controller: 'MIDI controller · Loopbox', whatsnew: "What's new · Loopbox" };
   $effect(() => {
     if (page === 'app') document.title = `${songStore.song.title?.trim() || 'Studio'} · Loopbox`;
     else if (TITLES[page]) document.title = TITLES[page];
@@ -130,13 +132,21 @@
   });
 </script>
 
-{#if page === 'gallery'}
+{#if page === 'controller'}
+  {#await import('./workspaces/controller/ControllerPage.svelte') then { default: ControllerPage }}
+    <ControllerPage />
+  {/await}
+{:else if page === 'gallery'}
   {#await import('./kit/Gallery.svelte') then { default: Gallery }}
     <Gallery />
   {/await}
 {:else if page === 'soundcheck'}
   {#await import('./dev/SoundCheck.svelte') then { default: SoundCheck }}
     <div class="dev"><SoundCheck /><a href="#/">Back to the app</a></div>
+  {/await}
+{:else if page === 'whatsnew'}
+  {#await import('./workspaces/whatsnew/WhatsNewPage.svelte') then { default: WhatsNewPage }}
+    <WhatsNewPage />
   {/await}
 {:else if page === 'home'}
   <HomePage />

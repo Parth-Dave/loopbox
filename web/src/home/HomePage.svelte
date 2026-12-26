@@ -203,6 +203,13 @@
           data-help-title="Discord"
         >Join us on Discord</a><i></i><a
           class="link"
+          href="/whats-new"
+          use:inApp
+          data-whats-new
+          data-help="See what changed recently in Loopbox and the full changelog."
+          data-help-title="What's new"
+        >What's new</a><i></i><a
+          class="link"
           href="mailto:{contactEmail}"
           data-contact
           data-help="Write to {contactEmail}. Opens your email app."

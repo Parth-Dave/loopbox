@@ -11,6 +11,12 @@ Loopbox is a browser music studio for beginners, built on the [Strudel](https://
 - **Build a beat.** Place drum hits, record notes with number keys, and layer bass, chords and melody.
 - **Turn it into a song.** Copy a bar, change the ending and arrange sections. Try an effect on a single hit or a whole track.
 - **Share something playable.** Send an editable song link, save a `.loopbox` file, or export a stereo WAV.
+- **Code view & Strudel pattern moves.** Switch Studio between Timeline and Code to see and edit the song's Strudel program, draw real `queryArc` pianoroll/punchcard visualisers, and apply Strudel transformations (`fast(2)`, `rev`, `euclid`, `struct`, `jux(rev)` and more) to blocks.
+- **Phone & MIDI controller.** Pair a phone with a QR code or link to play exact scale rows and visible drum pads on desktop, record into desktop's loop recorder, apply Strudel moves and share live transport state; connect hardware MIDI keyboards with Web MIDI.
+- **What's new & Changelog.** A built-in release notes and changelog page at [`/whats-new`](https://loopbox.party/whats-new).
+- **Code view & Strudel pattern moves.** Switch Studio between Timeline and Code to see and edit the song's Strudel program, draw real `queryArc` pianoroll/punchcard visualisers, and apply Strudel transformations (`fast(2)`, `rev`, `euclid`, `struct`, `jux(rev)` and more) to blocks.
+- **Phone & MIDI controller.** Pair a phone with a QR code or link to play exact scale rows and visible drum pads on desktop, record into desktop's loop recorder, apply Strudel moves and share live transport state; connect hardware MIDI keyboards with Web MIDI.
+- **What's new & Changelog.** A built-in release notes and changelog page at [`/whats-new`](https://loopbox.party/whats-new).
 
 Songs and lesson progress stay in the current browser. Save a file before clearing site data. Anyone with a share link can open the song it contains.
 
@@ -25,7 +31,7 @@ npm run dev
 
 Open [Studio](http://127.0.0.1:5173/studio) or [Learn](http://127.0.0.1:5173/learn). Press play to start audio. You can edit, take lessons, save and export without an account, API keys or a server database.
 
-This repository builds a standalone static app. The browser handles playback, editing, lesson progress, file import and WAV export.
+This repository builds a standalone static app. The browser handles playback, editing, lesson progress, file import and WAV export. The build also emits a self-contained `/controller` phone controller page (`dist/controller.html`) and `/whats-new` / `/changelog` pages.
 
 ## How it works
 
@@ -47,4 +53,4 @@ This repository builds a standalone static app. The browser handles playback, ed
 
 Loopbox is available under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). See [third-party notices](THIRD_PARTY.md) for the fonts and libraries.
 
-> **Note:** This public repository is the static browser build. The feedback, visit-metrics and account-free analytics endpoints on loopbox.party run on a separate Cloudflare Worker that is not part of this repository; in the static build Studio, Learn, My songs, share links, WAV download and the Strudel sound engine all run locally in the browser.
+> **Note:** This public repository is the static browser build. The feedback, visit-metrics, analytics and phone-pairing signaling/relay endpoints (`/api/rtc/*`) on loopbox.party run on a Cloudflare Worker with D1 that is not part of this repository. In a purely static deployment Studio, Code view, Learn, My songs, share links, WAV export and Web MIDI all work locally; the `/controller` page loads anywhere, while pairing a phone over the internet needs a host running those `/api/rtc/*` endpoints.

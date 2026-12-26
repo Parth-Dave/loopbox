@@ -28,6 +28,7 @@
   import SongsPanel from '../workspaces/library/SongsPanel.svelte';
   import PrivacyPanel from '../workspaces/library/PrivacyPanel.svelte';
   import FeedbackPanel from '../workspaces/library/FeedbackPanel.svelte';
+  import MidiPanel from '../workspaces/midi/MidiPanel.svelte';
   import { download } from '../state/download.svelte';
 
   const song = $derived(songStore.song);
@@ -105,12 +106,14 @@
   >Show the starter hints</MenuItem>
   <MenuItem icon="moon" data-more="night" aria-pressed={ui.night} detail={ui.night ? 'On' : 'Off'} onclick={() => ui.toggleNight()}>Night mode</MenuItem>
   <MenuItem icon="feedback" more data-more="feedback" data-help="Tell us what went wrong, or what you'd like Loopbox to do." data-help-title="Send feedback" onclick={() => panels.push({ id: 'feedback', title: 'Send feedback', component: FeedbackPanel, props: { page: 'studio' } })}>Send feedback</MenuItem>
+  <MenuItem icon="sound" data-more="midi" data-help="Connect a MIDI keyboard, or pair your phone as a touch MIDI controller with live visualisation." data-help-title="MIDI & phone" onclick={() => panels.push({ id: 'midi', title: 'MIDI & phone', component: MidiPanel, props: {} })}>MIDI & phone</MenuItem>
   <MenuItem icon="privacy" more data-more="privacy" data-help="Where your songs are kept, and what Loopbox never does." data-help-title="Privacy" onclick={() => panels.push({ id: 'privacy', title: 'Privacy', component: PrivacyPanel })}>Privacy</MenuItem>
   {#if learnOpen}
     <a class="link-row" href="/learn" use:inApp onclick={() => panels.close()}><Icon name="learn" />Learn · lessons</a>
   {:else}
     <span class="link-row soon" data-learn-soon data-help="Short lessons on rhythm, notes, chords and songs. Coming soon." data-help-title="Learn"><Icon name="learn" />Learn · coming soon</span>
   {/if}
+  <a class="link-row" href="/whats-new" use:inApp onclick={() => panels.close()} data-more="whatsnew" data-help="What's new in Loopbox and the full changelog." data-help-title="What's new"><Icon name="info" />What's new</a>
   <a class="link-row" href={discordUrl} target="_blank" rel="noopener" data-more="discord" data-help="Talk with other people making songs on Loopbox. Opens Discord in a new tab." data-help-title="Discord"><Icon name="community" />Join us on Discord</a>
   <a class="link-row" href="mailto:{contactEmail}" data-more="contact" data-help="Write to {contactEmail}. Opens your email app." data-help-title="Contact us"><Icon name="mail" />Contact us</a>
   <MenuItem

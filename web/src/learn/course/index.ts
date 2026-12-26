@@ -56,6 +56,10 @@ export const GLOSSARY: Record<string, string> = {
   phrase: 'A short musical sentence, often two or four bars.',
   progression: 'Chords in order, often numbered from the home note: I ii iii IV V vi vii°.',
   harmony: 'Notes sounding at the same time.',
+  strudel: 'A language for writing music as short text patterns, and the engine Loopbox plays them with.',
+  'strudel pattern': 'One line of Strudel code, such as s("kick ~ snare ~"), describing what plays in one cycle.',
+  'mini-notation': 'Strudel\'s shorthand inside quotes: ~ is a rest, * repeats, <a b> alternates each bar and @n holds a sound longer.',
+  cycle: 'One pass through a pattern; in Loopbox one Strudel cycle is one bar of the song.',
 };
 
 export function glossaryEntry(term: string): string | undefined {

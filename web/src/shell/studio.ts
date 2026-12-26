@@ -3,8 +3,12 @@
    Strudel. Loading it gives the open song its sound. */
 import { engine } from '../platform/strudel/engine';
 import { songStore } from '../state/song.svelte';
+import { noteKeys } from '../state/note-keys.svelte';
+import { openNotes } from '../workspaces/song/open';
 
 songStore.useSound(engine);
+// Lets MIDI / phone recording open the notes editor for the instrument being played.
+noteKeys.openNotes = (trackId: string, bar: number): void => openNotes(trackId, bar);
 
 export { default as DesktopShell } from './DesktopShell.svelte';
 export { default as PhoneShell } from './PhoneShell.svelte';

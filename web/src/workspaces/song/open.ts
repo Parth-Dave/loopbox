@@ -12,6 +12,7 @@ import { ui, type Part } from '../../state/ui.svelte';
 import InstrumentPanel from '../instrument/InstrumentPanel.svelte';
 import AddInstrument from './AddInstrument.svelte';
 import BarMenu from './BarMenu.svelte';
+import BlockCodePanel from './BlockCodePanel.svelte';
 import BlockMenu from './BlockMenu.svelte';
 import DrumRows from './DrumRows.svelte';
 import ChordsPanel from './ChordsPanel.svelte';
@@ -128,6 +129,21 @@ export function openBlockMenu(trackId: string, bar: number, anchor: Anchor): voi
     props: { trackId, bar: slot.bar },
     anchor,
     size: 'menu',
+  });
+}
+
+/** Write the selected block as Strudel code, or pick a starter pattern. */
+export function openBlockCode(trackId: string, blockId: string): void {
+  const t = songStore.song.tracks.find((x) => x.id === trackId);
+  const b = t?.blocks.find((x) => x.id === blockId);
+  if (!t || !b) return;
+  ui.select(trackId, b.start);
+  panels.open({
+    id: 'block-code',
+    title: 'Strudel code',
+    component: BlockCodePanel,
+    props: { trackId, blockId },
+    size: 'panel',
   });
 }
 

@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "preview": "vite preview",
-    "build": "vite build",
-    "build:live": "vite build --mode live",
+    "build": "vite build && node scripts/build-controller.mjs",
+    "build:live": "vite build --mode live && node scripts/build-controller.mjs",
     "test:flows": "playwright test --config playwright.flows.config.js",
     "test:engines": "playwright test --config playwright.engines.config.js",
     "test:unit": "vitest run",
@@ -16,7 +16,7 @@
     "check:layers": "node scripts/check-layers.js",
     "check:motion": "node scripts/check-motion.js",
     "check": "npm run check:layers && npm run check:motion && npm run check:types && npm run test:unit && npm run build && npm run check:public",
-    "test:sound": "node tests/sound/pack.mjs && node tests/sound/render.mjs && node tests/sound/live.mjs"
+    "test:sound": "node tests/sound/pack.mjs && node tests/sound/render.mjs && node tests/sound/live.mjs && node tests/sound/sends.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

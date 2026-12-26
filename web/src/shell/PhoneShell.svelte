@@ -15,7 +15,7 @@
   import NotesEditor from '../workspaces/song/NotesEditor.svelte';
   import ManyActions from '../workspaces/song/ManyActions.svelte';
   import SongFxPill from '../workspaces/song/SongFxPill.svelte';
-  import Timeline from '../workspaces/song/Timeline.svelte';
+  import SongWorkspace from '../workspaces/code/SongWorkspace.svelte';
   import Roll from '../kit/Roll.svelte';
   import Beats from '../kit/Beats.svelte';
   import Icon from '../kit/Icon.svelte';
@@ -82,7 +82,7 @@
     {/if}
   </div>
   <SongBar layout="phone" />
-  <main class="song"><Timeline /></main>
+  <main class="song"><SongWorkspace /></main>
   {#if docked}
     <section
       class="docked"

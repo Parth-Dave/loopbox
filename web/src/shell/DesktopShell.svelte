@@ -22,7 +22,7 @@
   import SongPanel from '../workspaces/song/SongPanel.svelte';
   import EffectPanel from '../workspaces/effects/EffectPanel.svelte';
   import EffectPicker from '../workspaces/effects/EffectPicker.svelte';
-  import Timeline from '../workspaces/song/Timeline.svelte';
+  import SongWorkspace from '../workspaces/code/SongWorkspace.svelte';
   import Coach from './Coach.svelte';
   import SavedMark from './SavedMark.svelte';
   import SongBar from './SongBar.svelte';
@@ -77,7 +77,7 @@
   <TopBar layout="desktop" />
   <SongBar layout="desktop" />
   <div class="body">
-    <main><Timeline /></main>
+    <main><SongWorkspace /></main>
     <aside
       class="insp"
       class:inked={!!ink}

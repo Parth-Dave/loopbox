@@ -44,6 +44,7 @@ function rowFor(v: HapValue, track: Track) {
 const empty: Effects = new Map();
 interface Channel {
   gain: GainNode;
+  sends: Sends;
   meter?: AnalyserNode;
   data: Float32Array<ArrayBuffer>;
   volume: number;
@@ -53,7 +54,6 @@ interface Channel {
 
 export class StrudelAudio {
   private bus: GainNode;
-  private sends: Sends;
   private channels = new Map<string, Channel>();
   private custom = new Map<string, { type: string; out: GainNode; voice: CustomTrackVoice }>();
   private sounding = new Set<Voice>();
@@ -64,7 +64,6 @@ export class StrudelAudio {
   constructor(private ctx: BaseAudioContext, output: AudioNode = ctx.destination) {
     this.bus = ctx.createGain();
     this.bus.connect(output);
-    this.sends = new Sends(this.bus);
   }
 
   /** Keep the mixer responsive even on a single held note or a rest. */
@@ -80,7 +79,9 @@ export class StrudelAudio {
         channel.volume = next;
       }
       if (!track) {
+        channel.sends.dispose();
         channel.gain.disconnect();
+        channel.meter?.disconnect();
         this.channels.delete(id);
         const c = this.custom.get(id);
         if (c) { c.voice.dispose(); c.out.disconnect(); this.custom.delete(id); }
@@ -94,15 +95,22 @@ export class StrudelAudio {
     const gain = this.ctx.createGain();
     gain.gain.value = track.vol <= -36 ? 0 : db(track.vol) * Math.SQRT1_2;
     gain.connect(this.bus);
+    // Sends return into this track's gain, so mute, solo and volume also move its ringing tails.
+    const sends = new Sends(gain);
     let meter: AnalyserNode | undefined;
     if (!(this.ctx instanceof OfflineAudioContext)) {
       meter = this.ctx.createAnalyser();
       meter.fftSize = 1024;
       gain.connect(meter);
     }
-    channel = { gain, meter, data: new Float32Array(meter?.fftSize ?? 0), volume: track.vol };
+    channel = { gain, sends, meter, data: new Float32Array(meter?.fftSize ?? 0), volume: track.vol };
     this.channels.set(track.id, channel);
     return channel;
+  }
+
+  /** Pump ducking follows kicks on every track, so each channel's send bus hears them. */
+  private kick(at: number): void {
+    for (const channel of this.channels.values()) channel.sends.kick(at);
   }
 
   levels(): Record<string, number> {
@@ -177,15 +185,15 @@ export class StrudelAudio {
       }
       const ended = () => {
         this.sounding.delete(voice);
-        this.sends.release(voice);
+        channel.sends.release(voice);
         voice.node.disconnect();
         if (channel.last === voice) channel.last = undefined;
       };
       const voice = sound.onTrigger(at, { ...value, [source]: hit, duration: held }, ended, cps) as Voice;
       this.sounding.add(voice);
       if (row === 'bass') channel.last = voice;
-      if (name === 'kick' || row.endsWith('_kick')) this.sends.kick(at);
-      inserts(voice, at, held, def, settings, v, effects, this.sends, channel.volume).connect(channel.gain);
+      if (name === 'kick' || row.endsWith('_kick')) this.kick(at);
+      inserts(voice, at, held, def, settings, v, effects, channel.sends).connect(channel.gain);
       return voice;
     });
   }
@@ -225,8 +233,8 @@ export class StrudelAudio {
     // Channel gains are disconnected below, so drop custom voices too; play() rebuilds them on a fresh channel.
     for (const c of this.custom.values()) { c.voice.dispose(); c.out.disconnect(); }
     this.custom.clear();
-    this.sends.dispose();
     for (const channel of this.channels.values()) {
+      channel.sends.dispose();
       channel.gain.disconnect();
       channel.meter?.disconnect();
     }

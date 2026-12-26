@@ -42,7 +42,7 @@
   import EffectChips from '../effects/EffectChips.svelte';
   import { openEffectPicker } from '../effects/open';
   import { blockChips } from '../effects/text';
-  import { openChords, openDrumRows, openInstrument } from './open';
+  import { openBlockCode, openChords, openDrumRows, openInstrument } from './open';
   import MiniBlock from '../../kit/MiniBlock.svelte';
   import { blockPicture } from './picture';
 
@@ -352,17 +352,48 @@
   $effect(() => {
     if (!blockId) return;
     noteKeys.controls = { owner: keyOwner, run: act };
-    return () => { if (noteKeys.controls?.owner === keyOwner) noteKeys.controls = null; };
+    noteKeys.bridge = {
+      owner: keyOwner,
+      get isRecording() { return recording; },
+      get recordRate() { return recordRate; },
+      startRecord: () => setRecording(true),
+      stopRecord: () => setRecording(false),
+      setRecordRate: (rate: number) => setRecordSpeed(rate),
+      pressRow: (row, holdKey) => pressRow(row, 'midi:' + holdKey),
+      releaseRow: (holdKey) => {
+        const k = 'midi:' + holdKey;
+        pressed.get(k)?.();
+        pressed.delete(k);
+      },
+    };
+    return () => {
+      if (noteKeys.controls?.owner === keyOwner) noteKeys.controls = null;
+      if (noteKeys.bridge?.owner === keyOwner) noteKeys.bridge = null;
+    };
   });
   onDestroy(() => {
     setRecording(false);
     releaseKeys();
     if (noteKeys.focus?.owner === keyOwner) noteKeys.focus = null;
+    if (noteKeys.bridge?.owner === keyOwner) noteKeys.bridge = null;
   });
 
   /* ---------- looping ---------- */
 
   const looping = $derived(!!block && !!playback.loop && playback.loop.start === block.start && playback.loop.bars === block.bars);
+
+  function setRecordSpeed(rate: number): void {
+    const next = rate === 1 ? 1 : 0.5;
+    recordRate = next;
+    if (recording && block) playback.setPractice({ start: block.start, bars: block.bars }, next);
+  }
+
+  // Mirror Record state and speed out to MIDI / phone (noteKeys.onBridgeChange set by midiStore).
+  $effect(() => {
+    void recording;
+    void recordRate;
+    untrack(() => noteKeys.onBridgeChange?.());
+  });
 
   function setRecording(on: boolean): void {
     if (recording === on) return;
@@ -456,6 +487,14 @@
             data-help-title="Loop"
             onclick={() => playback.setLoop(looping ? null : { start: block.start, bars: block.bars })}
           >{looping ? 'Looping' : 'Loop'}</Chip>
+          <Chip
+            pressed={block.code !== undefined}
+            aria-label="Edit block in Strudel code"
+            data-notes-strudel
+            data-help="See and edit this block as a Strudel pattern, or apply Strudel transformations."
+            data-help-title="Strudel code"
+            onclick={() => { if (track && block) openBlockCode(track.id, block.id); }}
+          >Strudel</Chip>
         </span>
       {/if}
       {#if sheet}<button type="button" class="done" onclick={() => panels.close('done')}>Done</button>{/if}
@@ -488,7 +527,7 @@
           <Button data-record-play onclick={() => void cmd.play()} disabled={playback.starting}>
             {playback.playing ? 'Stop loop' : 'Play loop'}
           </Button>
-          <Segmented label="Recording speed" options={recordSpeeds} value={recordRate} onchange={(rate) => (recordRate = rate)} />
+          <Segmented label="Recording speed" options={recordSpeeds} value={recordRate} onchange={(rate) => setRecordSpeed(rate)} />
         </div>
         <p class="t-sub" data-record-feedback role="status">
           {#if playback.playing || playback.starting}

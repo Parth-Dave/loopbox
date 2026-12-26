@@ -9,7 +9,7 @@
   import { panels } from '../../kit/panels.svelte';
   import { cmd, slotAt } from '../../state/commands';
   import { songStore } from '../../state/song.svelte';
-  import { openNotes } from './open';
+  import { openBlockCode, openNotes } from './open';
 
   let { trackId, bar }: { trackId: string; bar: number } = $props();
   const slot = $derived(slotAt(songStore.song, trackId, bar));
@@ -35,11 +35,24 @@
     panels.close();
     if (blockId) cmd.tool(id, blockId, 'clear');
   }
+  function editCode(): void {
+    const id = trackId;
+    const blockId = slot?.block?.id;
+    panels.close();
+    if (blockId) openBlockCode(id, blockId);
+  }
 </script>
 
 <div class="list">
   {#if slot?.block}
     <MenuItem icon="edit" detail={k('Enter')} onclick={() => run((id, at) => openNotes(id, at))}>Edit notes</MenuItem>
+    <MenuItem
+      icon="edit"
+      data-block-code
+      data-help="Write this block as Strudel code, or pick a starter pattern to try."
+      data-help-title="Strudel code"
+      onclick={editCode}
+    >Strudel code</MenuItem>
     <MenuItem icon="idea" detail={k('R')} onclick={() => run(cmd.newIdea)}>Surprise me</MenuItem>
     <MenuItem icon={slot.block.on ? 'quiet' : 'sound'} detail={k('M')} onclick={() => run(cmd.toggle)}>{slot.block.on ? 'Mute' : 'Unmute'}</MenuItem>
     <MenuItem icon="copy" detail={k('D')} onclick={() => run(cmd.copyNext)}>Copy to next bar</MenuItem>

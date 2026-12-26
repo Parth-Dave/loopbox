@@ -10,7 +10,7 @@ Loopbox runs in the browser. Vite turns the Svelte pages, TypeScript modules, fo
 | [web/src/main.ts](../web/src/main.ts) | Font and CSS imports, Svelte mount and development hook |
 | [web/src/App.svelte](../web/src/App.svelte) | Routing, lazy imports, shared song opening, floating panels and the active Studio layout |
 | [web/static](../web/static) | Icons, font files and licenses, social cards, static host redirects and headers |
-| [vite.config.mts](../vite.config.mts) | Build flags, page metadata, Studio HTML and the output directory |
+| [vite.config.mts](../vite.config.mts) | Build flags, page metadata, Studio and What's new/changelog HTML, Strudel licence bundle and output directory (self-contained controller.html is inlined by `scripts/build-controller.mjs`)|
 | [scripts](../scripts) | Import boundaries, motion conventions and build output checks |
 | [tests/unit](../tests/unit) | Pure music rules, lesson definitions, old song compatibility and storage behavior |
 | [tests/flows](../tests/flows) | Playwright interactions on touch and desktop layouts |
@@ -27,6 +27,7 @@ Loopbox runs in the browser. Vite turns the Svelte pages, TypeScript modules, fo
 | `/studio#s=…` | [Shared song opening](../web/src/workspaces/library/open.ts) | Waits for the local library, reads the fragment and opens a visitor copy. Older links starting with `/#s=` are routed here. |
 | `/learn` | [LearnPage.svelte](../web/src/learn/LearnPage.svelte) | Restores local progress and shows the map, a lesson, practice, the daily round or the glossary. |
 | `/learn?lesson=short-tune` | [Lesson.svelte](../web/src/learn/Lesson.svelte) | Opens the matching lesson, then replaces the address with `/learn`. Navigation within the lesson stays on that page. |
+| `/whats-new` and `/changelog` | [WhatsNewPage.svelte](../web/src/workspaces/whatsnew/WhatsNewPage.svelte) and [changelog.ts](../web/src/core/changelog.ts) | Release highlights and dated changelog; also served as static `whats-new.html` and `changelog.html`. |
 | `/#gallery` and `/#soundcheck` | [Gallery](../web/src/kit/Gallery.svelte) and [SoundCheck](../web/src/dev/SoundCheck.svelte) | Inspect a control in isolation or hear the instruments against repeatable phrases. |
 
 ## How the layers fit together
