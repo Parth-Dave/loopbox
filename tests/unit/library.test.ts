@@ -1,4 +1,4 @@
-// My songs, the song file, the WAV writer and inserting or duplicating a bar.
+// My songs, the song file, the WAV writer and inserting or duplicating a bar (docs/redesign/07, TASK-007).
 import { describe, expect, it } from 'vitest';
 import { barSeconds, renderBytes, renderSeconds, TAIL_SECONDS } from '../../web/src/core/audio/render';
 import { encodeWav, wavBytes } from '../../web/src/core/audio/wav';

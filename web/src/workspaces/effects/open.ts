@@ -1,6 +1,7 @@
 /* Opens the effect panels. Inside an open panel (the phone's notes sheet) they go one
    level deeper, with Back. On desktop, from the notes in the side panel, they take the
-   notes' place there, with "Back to the notes", so the song stays in view. Anywhere else they open on their own, from the control pressed. */
+   notes' place there, with "Back to the notes", so the song stays in view (docs/redesign/13,
+   rule 7). Anywhere else they open on their own, from the control pressed. */
 import { effect } from '../../core/audio/effects/registry';
 import { findEffect, type FxTarget } from '../../core/song/effects';
 import { input } from '../../kit/input.svelte';
@@ -21,7 +22,7 @@ interface Where {
 }
 
 /** Desktop: every effect picked on the song (its tab, a rail mark, a bar's menu) or in the side
-    panel opens in the side panel, so its mark stays in view while it is dragged. */
+    panel opens in the side panel, so its mark stays in view while it is dragged (docs/redesign/14, E6). */
 function inSide(anchor: Anchor): boolean {
   if (input.layout === 'phone' || !anchor) return false;
   if (anchor.closest('[data-panel="bar-menu"]')) {

@@ -15,7 +15,7 @@
     rows: number;
     at: [x: number, y: number, length?: number][];
   }
-  /** Effects on a block, for its rail: each one's steps
+  /** Effects on a block, for its rail (docs/redesign/effect-marks-board.html): each one's steps
       in the block (a whole-block effect covers them all), and the block's length in steps. */
   export interface BlockFx {
     steps: number;

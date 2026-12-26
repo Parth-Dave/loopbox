@@ -3,12 +3,13 @@
   "/learn", and the floating layers, mounted once for all of them.
   Two extra pages for the people building it: #gallery (every kit piece) and
   #soundcheck (hear each instrument). An address ending in #s=… is a shared song: it opens in
-  the Studio as a visitor song.
+  the Studio as a visitor song (docs/redesign/07, "Opening a shared song").
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import PanelHost from './kit/PanelHost.svelte';
   import MessageBar from './kit/MessageBar.svelte';
+  import ConsentCard from './shell/ConsentCard.svelte';
   import TooltipHost from './kit/TooltipHost.svelte';
   import { input } from './kit/input.svelte';
   import { route } from './kit/route.svelte';
@@ -16,6 +17,7 @@
   import Startup from './shell/Startup.svelte';
   import HomePage from './home/HomePage.svelte';
   import { learnOpen } from './platform/site';
+  import { countPage, inStudio, startCounting } from './platform/metrics';
   import { songStore } from './state/song.svelte';
   import { ui } from './state/ui.svelte';
   import { readShare } from './core/song/share';
@@ -32,11 +34,12 @@
     if (route.path === '/' && route.hash.startsWith('#s=')) untrack(sharedToStudio);
   });
 
+  // Where Learn is not open yet (the live site), its address shows the home page instead.
   const isLearnRoute = $derived(learnOpen && (route.path === '/learn' || route.hash === '#learn'));
   const page = $derived(
-    isLearnRoute ? 'learn' : route.hash === '#gallery' ? 'gallery' : route.hash === '#soundcheck' ? 'soundcheck' : route.path === '/studio' ? 'app' : 'home',
+    isLearnRoute ? 'learn' : route.hash === '#gallery' ? 'gallery' : route.hash === '#soundcheck' ? 'soundcheck' : route.path === '/studio' ? 'app' : route.path === '/metrics' ? 'metrics' : 'home',
   );
-  const TITLES: Record<string, string> = { home: 'Loopbox', learn: 'Learn · Loopbox' };
+  const TITLES: Record<string, string> = { home: 'Loopbox', learn: 'Learn · Loopbox', metrics: 'Metrics · Loopbox' };
   $effect(() => {
     if (page === 'app') document.title = `${songStore.song.title?.trim() || 'Studio'} · Loopbox`;
     else if (TITLES[page]) document.title = TITLES[page];
@@ -52,7 +55,7 @@
   });
   let loading = false;
 
-  // The Studio's code (shells, Tone.js) loads on its own, so the home page paints without it (L13).
+  // The Studio's code (shells, audio engine) loads on its own, so the home page paints without it (L13).
   // The home page fetches it once it is up, so Open Studio is quick; Startup shows until it is in.
   type StudioCode = typeof import('./shell/studio');
   let studio = $state<StudioCode | null>(null);
@@ -81,6 +84,7 @@
     const stopWatching = input.watch();
     const stopTheme = ui.watchTheme();
     const stopRoute = route.watch(() => panels.close());
+    startCounting(() => page === 'app');
     return () => {
       stopWatching();
       stopTheme();
@@ -94,6 +98,12 @@
     loading = true;
     void songStore.load();
   });
+  // The visit counter (TASK-012): which page is open, and time spent in the Studio.
+  $effect(() => {
+    countPage(page === 'app' ? 'studio' : page === 'home' || page === 'learn' ? page : null);
+    inStudio(page === 'app');
+  });
+
   // Moving between Studio and Learn closes what was open.
   $effect(() => {
     void page;
@@ -104,6 +114,9 @@
   $effect(() => {
     if (page === 'app' && studio) return studio.shortcuts();
   });
+
+  /** The analytics cookies question's height while it shows (0 when it does not). */
+  let consentH = $state(0);
 
   /** Room to leave under a toast so it never covers the play row or the tabs. */
   const toastBottom = $derived(
@@ -127,6 +140,10 @@
   {/await}
 {:else if page === 'home'}
   <HomePage />
+{:else if page === 'metrics'}
+  {#await import('./metrics/MetricsPage.svelte') then { default: MetricsPage }}
+    <MetricsPage />
+  {/await}
 {:else if page === 'learn'}
   {#await import('./learn/LearnPage.svelte') then { default: LearnPage }}
     <LearnPage night={ui.night} onnight={() => ui.toggleNight()} />
@@ -143,7 +160,9 @@
 
 <!-- One set of floating layers for the Studio and Learn alike (H6). -->
 <PanelHost />
-<MessageBar bottom={toastBottom} />
+<!-- The analytics cookies question, until it is answered; a message rises above it. -->
+{#if page === 'home' || page === 'app'}<ConsentCard bottom={toastBottom} bind:height={consentH} />{/if}
+<MessageBar bottom={toastBottom + ((page === 'home' || page === 'app') && consentH ? consentH + 10 : 0)} />
 {#if page === 'app' && studio}<studio.Explain /><studio.Problems />{/if}
 <TooltipHost />
 

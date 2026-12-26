@@ -1,5 +1,5 @@
 /* Page basics shared by every screen: reset, text, focus ring, and the few
-   text styles the design board uses everywhere. */
+   text styles the design board uses everywhere (docs/redesign/design-board.html). */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -38,7 +38,7 @@ h1, h2, h3, p { margin: 0; }
 .t-sub { font-size: 12px; color: var(--mute); }
 /* The little square of an instrument's ink. Set --c on it or a parent. */
 .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--c, var(--ink)); flex: none; display: inline-block; }
-/* A shape per instrument colour, so colour is never the only way to tell them apart. */
+/* A shape per instrument colour (docs/redesign/10, H2), so colour is never the only way to tell them apart. */
 .sw[data-ink="rose"] { border-radius: 50%; }
 .sw[data-ink="marigold"] { border-radius: 0; clip-path: polygon(50% 4%, 100% 92%, 0 92%); width: 11px; height: 11px; }
 .sw[data-ink="sage"] { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 11px; height: 11px; }

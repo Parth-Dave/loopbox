@@ -1,5 +1,5 @@
 <!--
-  The home page at "/".
+  The home page at "/" (docs/redesign/home-board.html, directions A and C, chosen 2026-11-16).
   A first visit sees two doors: Studio and Learn, each with a picture of what is behind it.
   A device that already has a song or Learn progress sees "Pick up where you left off": the
   song drawn as its real blocks with Keep going and New, and the next lesson or level.
@@ -9,16 +9,18 @@
 <script lang="ts">
   import { KEYS, SCALES } from '../core/theory';
   import Icon from '../kit/Icon.svelte';
+  import LicenceNote from '../kit/LicenceNote.svelte';
   import { input } from '../kit/input.svelte';
   import { inApp } from '../kit/route.svelte';
   import { OUTLINE, routeLessons } from '../learn/course/outline';
   import { begun, doneIn, loadProgress, nextLesson, stateOf } from '../learn/progress';
   import { panels } from '../kit/panels.svelte';
-  import { contactEmail, discordUrl, learnOpen, sourceUrl } from '../platform/site';
+  import { contactEmail, discordUrl, learnOpen, sourceRequestMailto, sourceUrl } from '../platform/site';
   import { songStore } from '../state/song.svelte';
   import { ui } from '../state/ui.svelte';
   import SongPicture from './SongPicture.svelte';
   import PrivacyPanel from '../workspaces/library/PrivacyPanel.svelte';
+  import FeedbackPanel from '../workspaces/library/FeedbackPanel.svelte';
   import { openStylePicker } from '../workspaces/song/open-style';
 
   const song = $derived(songStore.song);
@@ -40,7 +42,7 @@
   const next = nextLesson(progress);
   const place = (id: string): number => foundations.findIndex((l) => l.id === id) + 1;
   const foundationsDone = doneIn(progress, foundations);
-  // On the live site Learn is not open yet: its door says "Coming soon".
+  // On the live site Learn is not open yet: its door says "Coming soon" (TASK-011).
   const hasLearn = learnOpen && begun(progress);
   const learnNow = next
     ? { head: place(next.id) ? `Learn · Start here · ${place(next.id)}` : 'Learn · next lesson', what: next.title, go: 'Carry on with the lesson' }
@@ -184,30 +186,30 @@
           data-help="Where your songs are kept, and what Loopbox never does."
           data-help-title="Privacy"
           onclick={(e) => panels.open({ id: 'privacy', title: 'Privacy', component: PrivacyPanel, anchor: e.currentTarget })}
-        >Privacy</button>
-          <i></i><a class="link" href={sourceUrl} target="_blank" rel="noopener">Source code</a>
-          {#if discordUrl}
-            <i></i><a
-              class="link"
-              href={discordUrl}
-              target="_blank"
-              rel="noopener"
-              data-discord
-              data-help="Talk with other people making songs on Loopbox. Opens Discord in a new tab."
-              data-help-title="Discord"
-            >Join us on Discord</a>
-          {/if}
-          {#if contactEmail}
-            <i></i><a
-              class="link"
-              href="mailto:{contactEmail}"
-              data-contact
-              data-help="Write to {contactEmail}. Opens your email app."
-              data-help-title="Contact us"
-            >Contact us</a>
-          {/if}
-        </span>
+        >Privacy</button><i></i><button
+          type="button"
+          class="link"
+          data-feedback
+          data-help="Tell us what went wrong, or what you'd like Loopbox to do."
+          data-help-title="Send feedback"
+          onclick={(e) => panels.open({ id: 'feedback', title: 'Send feedback', component: FeedbackPanel, props: { page: 'home' }, anchor: e.currentTarget })}
+        >Send feedback</button><i></i><a
+          class="link"
+          href={discordUrl}
+          target="_blank"
+          rel="noopener"
+          data-discord
+          data-help="Talk with other people making songs on Loopbox. Opens Discord in a new tab."
+          data-help-title="Discord"
+        >Join us on Discord</a><i></i><a
+          class="link"
+          href="mailto:{contactEmail}"
+          data-contact
+          data-help="Write to {contactEmail}. Opens your email app."
+          data-help-title="Contact us"
+        >Contact us</a></span>
       </footer>
+      <LicenceNote sourceHref={sourceUrl ?? sourceRequestMailto} />
     </main>
   {/if}
 </div>
@@ -217,7 +219,8 @@
     min-height: 100dvh;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 14px 16px 16px;
+    /* --consent-room: the analytics cookies question's space, so the footer stays above it (shell/ConsentCard). */
+    padding: 14px 16px calc(16px + var(--consent-room, 0px));
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -321,7 +324,7 @@
   }
 
   @media (min-width: 900px) {
-    .home { padding: 18px 32px 20px; gap: 26px; }
+    .home { padding: 18px 32px calc(20px + var(--consent-room, 0px)); gap: 26px; }
     .wm { font-size: 24px; }
     .nav { display: flex; }
     .body { gap: 30px; }

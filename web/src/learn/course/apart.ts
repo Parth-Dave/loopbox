@@ -1,4 +1,4 @@
-/* Finished tracks to take apart: the Studio's own style
+/* Finished tracks to take apart (docs/redesign/20, "Take a track apart"): the Studio's own style
    starters, cut to the sections a lesson plays. */
 import { STYLES } from '../../core/song/style-catalog';
 import { removeBar, setSwing } from '../../core/song/actions';

@@ -1,4 +1,4 @@
-/* Words for effects on screen: chip labels and the "Plays on" ladder.
+/* Words for effects on screen: chip labels and the "Plays on" ladder (docs/redesign/13).
    Places are always named by the song's bar numbers, never by bars counted inside a block. */
 import { effect } from '../../core/audio/effects/registry';
 import { blockById, gridOf, trackById, trackName } from '../../core/song/actions';
@@ -67,7 +67,7 @@ export function placeOf(song: Song, target: FxTarget): Place {
  * The "Plays on" ladder for an effect at `target`, from the smallest place out to the whole song:
  * Step 3 · Bar 12 · Bars 11–12 · All of Bass · Bar 12, every instrument · Whole song.
  * `step` is the step in view, when there is one; `barInBlock` the bar of the block in view.
- * For an effect on the song's bars: its bars on this instrument · on every
+ * For an effect on the song's bars (docs/redesign/14): its bars on this instrument · on every
  * instrument · Whole song ("All of Bass · Whole song" when it covers all of them). `trackId` is
  * the instrument in view, for a run on every instrument.
  */

@@ -1,4 +1,4 @@
-/* Lessons that take each area further, mostly on Make beats and Write songs. */
+/* Lessons that take each area further, mostly on Make beats and Write songs (docs/redesign/15, 20). */
 import { copyBlock, setKey, setProgression, setScale, useChords } from '../../core/song/actions';
 import { chordAt } from '../../core/theory';
 import {

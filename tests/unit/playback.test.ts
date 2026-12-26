@@ -216,7 +216,7 @@ describe('saving', () => {
     expect(kv.data.get('song')).toEqual({ v: 99, trackIds: ['x'] }); // left in place
   });
 
-  it('does not open as saved a song whose patterns do not fit its grid, and ignores the version number', () => {
+  it('does not open as saved a song whose patterns do not fit its grid, and ignores the version number (DEC-018, R10)', () => {
     const song = defaultSong();
     expect(validSong({ ...song, stepsPerBar: 8 })).toBe(false);
     expect(validSong({ ...song, v: 2 })).toBe(true);

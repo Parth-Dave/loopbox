@@ -1,4 +1,4 @@
-/* Your song: on Start here, each lesson's Try adds its piece to one
+/* Your song (docs/redesign/20, section 8): on Start here, each lesson's Try adds its piece to one
    song of the learner's own. Finish your song opens on it and saves it to My songs. */
 import { blockAt, setBlockPattern, setProgression, setTempo, trackById, useChords } from '../../core/song/actions';
 import type { Song } from '../../core/song/types';

@@ -1,4 +1,4 @@
-/* "Learn this" in What's this?: the Studio controls a lesson
+/* "Learn this" in What's this? (docs/redesign/20, section 7): the Studio controls a lesson
    teaches, by the help title they carry, and the lesson's id. Shown only while Learn is open. */
 import { learnOpen } from '../platform/site';
 

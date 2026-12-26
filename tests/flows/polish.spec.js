@@ -1,4 +1,4 @@
-/* Flows for the polish round: each thing
+/* Flows for the polish round (docs/redesign/10-polish-and-interaction.md): each thing
    opens from itself, Blocks or Mix in place, the side panel that follows the pick, the
    mixer drawer, the loop bracket and the saved mark. Phone with touch, desktop with a mouse. */
 const { test, expect } = require('@playwright/test');

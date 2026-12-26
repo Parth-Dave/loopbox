@@ -1,5 +1,5 @@
 /* The list of instruments. Adding one is a new file that calls defineInstrument();
-   pickers, the engine and idea generators find it here. */
+   pickers, the engine and idea generators find it here (DEC-003). */
 import type { DrumInstrument, DrumRow, InstrumentDef, SoundSettings } from './types';
 
 export const INSTRUMENTS: Record<string, InstrumentDef> = {};

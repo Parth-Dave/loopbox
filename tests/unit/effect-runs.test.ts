@@ -1,6 +1,6 @@
-/* Effects on a run of the song's bars, and dragging them.
+/* Effects on a run of the song's bars, and dragging them (docs/redesign/14, TASK-016).
    An 8-bar song: Drums (two 4-bar blocks), Bass (a block in every bar), Lead (bars 3–4 and
-   7–8), Piano (bars 1–4), in the example arrangement. Bars are counted from 0 here. */
+   7–8), Piano (bars 1–4), as on effect-drag-board.html. Bars are counted from 0 here. */
 import { describe, expect, it } from 'vitest';
 import { addBar, addTrack, blockAt, defaultSong, duplicateBar, insertBar, removeBar, setBlockLength } from '../../web/src/core/song/actions';
 import {

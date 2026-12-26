@@ -3,6 +3,38 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- Google Analytics through Google Tag Manager (container GTM-TLWJSHCM, property G-S3N9LZ8BQH), on
+         live and staging, only after the visitor presses Allow (docs/redesign/21-cookie-consent.md). The
+         answer is "loopbox.consent" in this browser; platform/consent.svelte.ts calls loopboxTag() when it
+         changes. Like Loopbox's own counter, an automated browser (the tests, bots) never loads the tag. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      window.loopboxTag = function (on) {
+        window['ga-disable-G-S3N9LZ8BQH'] = !on;
+        gtag('consent', 'update', { analytics_storage: on ? 'granted' : 'denied' });
+        if (!on) {
+          // Remove Google's cookies from this site and its parent domain.
+          var site = location.hostname.split('.').slice(-2).join('.');
+          document.cookie.split(';').forEach(function (c) {
+            var name = c.split('=')[0].trim();
+            if (name.indexOf('_ga') !== 0) return;
+            document.cookie = name + '=; Max-Age=0; path=/';
+            document.cookie = name + '=; Max-Age=0; path=/; domain=' + site;
+          });
+          return;
+        }
+        if (window.loopboxTagLoaded || navigator.webdriver) return;
+        window.loopboxTagLoaded = true;
+        var gtm = document.createElement('script');
+        gtm.async = true;
+        gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TLWJSHCM';
+        document.head.appendChild(gtm);
+      };
+      // Allow loads the tag; any other answer (or none yet) leaves it off and clears Google's cookies.
+      try { window.loopboxTag(localStorage.getItem('loopbox.consent') === 'yes'); } catch (e) {}
+    </script>
     <title>Loopbox (preview)</title>
     <meta name="description" content="Preview build of the redesigned Loopbox, a pocket groovebox for beginners.">
     <!-- Preview only: keep search engines away until this replaces the live site (remove at cutover). -->
@@ -25,7 +57,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
-    <!-- Link previews in chat apps: this card is the home page's. The build makes
+    <!-- Link previews in chat apps (docs/redesign/16, L6): this card is the home page's. The build makes
          studio.html with the shared-song card (studioPage in vite.config.mts): a shared song opens at
          /studio#s=…, and the song after the # is never sent, so its card cannot show the song's name. -->
     <link rel="canonical" href="https://loopbox.party/">

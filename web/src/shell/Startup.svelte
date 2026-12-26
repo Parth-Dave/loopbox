@@ -1,5 +1,5 @@
 <!--
-  Start-up: while the saved song is read, the paper, the
+  Start-up (docs/redesign/10, D4): while the saved song is read, the paper, the
   wordmark and faint rows show at once instead of a blank page.
 -->
 <script lang="ts">

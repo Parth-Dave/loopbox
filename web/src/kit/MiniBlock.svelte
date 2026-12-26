@@ -1,4 +1,4 @@
-<!-- A block drawn small, in its instrument's colour with its notes:
+<!-- A block drawn small, in its instrument's colour with its notes (docs/redesign/10, B1, B2):
      so a card or an editor shows at a glance which block it belongs to. -->
 <script lang="ts">
   import type { Marks } from './Block.svelte';

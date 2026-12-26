@@ -1,5 +1,6 @@
-/* The number each id is written as in a share string. Numbers start at 1, are only ever added, and are never
-   reused or changed: a string written today must open the
+/* The number each id is written as in a share string (docs/redesign/07,
+   "Numbers for ids"). Numbers start at 1, are only ever added, and are never
+   reused or changed (rules R3 and R4): a string written today must open the
    same song in every later version. tests/unit/share.test.ts fails when a
    registered id has no number here, when two ids share one, or when an entry
    of the saved copy in tests/unit/fixtures/share-ids.json changed. */
@@ -38,6 +39,7 @@ export const IDS = {
     echo: 1, crush: 2, drive: 3, muffle: 4, loud: 5, soft: 6, roll: 7, octave: 8,
     thin: 9, dust: 10, hall: 11, spread: 12, pan: 13, swirl: 14, pump: 15, chop: 16,
     sweep: 17, rise: 18, swell: 19, stop: 20, arp: 21, dive: 22,
+    backwards: 23, chance: 24, every: 25,
   },
   wave: { sine: 1, triangle: 2, square: 3, sawtooth: 4, bell: 5, custom: 6 },
   scale: { minor: 1, major: 2, penta: 3, dorian: 4 },

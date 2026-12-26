@@ -1,5 +1,5 @@
 /* No limits: a 500-bar, 24-instrument song opens, scrolls and edits, and only
-   what is on screen is drawn. */
+   what is on screen is drawn (docs/redesign/02-song-model.md, 04-screens-and-flows.md). */
 const { test, expect } = require('@playwright/test');
 const { isPhone, openApp, block, press, counter } = require('./helpers');
 

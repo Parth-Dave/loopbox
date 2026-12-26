@@ -21,7 +21,7 @@
   /** A good next step: the first kind of instrument the song does not have yet. */
   const next = $derived(list.find((d) => !songStore.song.tracks.some((t) => t.type === d.id))?.id);
 
-  /** Adds the instrument, on one of its sounds when a sound chip was pressed. */
+  /** Adds the instrument, on one of its sounds when a sound chip was pressed (docs/redesign/12). */
   function add(type: string, sound?: string): void {
     panels.close();
     cmd.addInstrument(type, sound);

@@ -1,5 +1,5 @@
 <!--
-  The bar under the top bar: only there when something about the open song
+  The bar under the top bar (docs/redesign/07): only there when something about the open song
   needs a choice. One at a time, most urgent first:
     - changed in another tab: this tab has stopped saving; load that version or keep mine
     - a shared song: not saved until "Keep it" (or the first edit); Close goes back

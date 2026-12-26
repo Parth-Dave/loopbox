@@ -1,4 +1,4 @@
-/* The Learn course: every lesson on the map of music, by area. */
+/* The Learn course: every lesson on the map of music, by area (docs/redesign/20). */
 import { BEATS } from './beats';
 import { BUILD } from './build';
 import { EXTRAS } from './extras';

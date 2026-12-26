@@ -72,7 +72,7 @@ describe('blocks', () => {
     expect(blockAt(drumsOf(s), 1)).toBeUndefined();
     const filled = fillSlot(s, id, 1, seeded(1));
     expect(blockAt(drumsOf(filled), 1)!.pattern).toEqual(blockAt(drumsOf(s), 0)!.pattern);
-    // Equal notes share one pattern object; an edit copies it first.
+    // Equal notes share one pattern object (docs/redesign/08, P3); an edit copies it first.
     expect(blockAt(drumsOf(filled), 1)!.pattern).toBe(blockAt(drumsOf(s), 0)!.pattern);
   });
 
@@ -352,7 +352,7 @@ describe('undo', () => {
   });
 });
 
-describe('undo words and changed spots', () => {
+describe('undo words and changed spots (docs/redesign/10, D2)', () => {
   it('names each step and keeps the words through undo and redo', () => {
     const h = createHistory<number>();
     h.push(1);

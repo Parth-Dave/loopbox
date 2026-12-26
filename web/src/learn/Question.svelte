@@ -1,5 +1,5 @@
 <!--
-  One question, in a lesson's Check or in practice.
+  One question, in a lesson's Check or in practice (docs/redesign/learn-board.html, sections 4 and 5).
   Check, Hint, and after the first Check, Show answer. Showing the answer leaves the learner's
   own notes as they were; a Yours or Answer switch shows the answer in the same grid. A wrong copy
   says where it's off and marks that square; Hear both plays yours, then the clip. Space plays the clip.
@@ -215,7 +215,7 @@
   {/if}
 
   {#if shown}
-    <div class="fb ans" data-answer-status="answer">
+    <div class="fb ans" data-feedback="answer">
       <b>{q.answer}</b>
       <p>{q.why}</p>
       {#if q.reveal}
@@ -231,7 +231,7 @@
       </div>
     </div>
   {:else if right}
-    <div class="fb ok" data-answer-status="right">
+    <div class="fb ok" data-feedback="right">
       <b>Right. {q.answer}</b>
       <p>{q.why}</p>
       <div class="acts">
@@ -240,7 +240,7 @@
       </div>
     </div>
   {:else if right === false}
-    <div class="fb" data-answer-status="wrong">
+    <div class="fb" data-feedback="wrong">
       <b>Not yet.</b>
       {#if off}<p class="off" data-off>{off.words}</p>{/if}
       <p>{hint || !off ? q.hint : 'Change it and check again, or press Hint.'}</p>
@@ -251,7 +251,7 @@
       {/if}
     </div>
   {:else if hint}
-    <div class="fb" data-answer-status="hint"><p>{q.hint}</p></div>
+    <div class="fb" data-feedback="hint"><p>{q.hint}</p></div>
   {/if}
 </div>
 

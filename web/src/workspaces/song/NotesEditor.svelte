@@ -31,6 +31,7 @@
   import StepGrid, { type GridRow } from '../../kit/StepGrid.svelte';
   import { input } from '../../kit/input.svelte';
   import { panels } from '../../kit/panels.svelte';
+  import { trackStudioNoteGrid } from '../../platform/metrics';
   import { cmd, currentSlot } from '../../state/commands';
   import { keyDigit, noteHints, noteKeys, rowForDigit, type NotesAction } from '../../state/note-keys.svelte';
   import { playback } from '../../state/playback.svelte';
@@ -93,6 +94,9 @@
   // A different block starts on its first page; the same block keeps its page. Only the id is
   // watched: every change to the song makes a new block object, and the page must stay put.
   const blockId = $derived(block?.id);
+  $effect(() => {
+    if (blockId && def) return trackStudioNoteGrid();
+  });
   $effect.pre(() => {
     const id = blockId;
     untrack(() => {
@@ -115,7 +119,7 @@
     if (!block) return [];
     return Array.from({ length: pages }, (_, i) => {
       const a = i * pageSize;
-      // The song's bar numbers, as everywhere else: "Bar 12", or "12 · 1–8" for half a bar.
+      // The song's bar numbers, as everywhere else (docs/redesign/13, rule 1): "Bar 12", or "12 · 1–8" for half a bar.
       const bar = block.start + Math.floor(a / grid) + 1;
       const range = `${(a % grid) + 1}–${((a + pageSize - 1) % grid) + 1}`;
       const label = pageSize >= grid ? `Bar ${bar}` : `${bar} · ${range}`;
@@ -486,7 +490,7 @@
           </Button>
           <Segmented label="Recording speed" options={recordSpeeds} value={recordRate} onchange={(rate) => (recordRate = rate)} />
         </div>
-        <p class="t-sub" data-record-status role="status">
+        <p class="t-sub" data-record-feedback role="status">
           {#if playback.playing || playback.starting}
             {now < 0 ? `Waiting for bar ${block.start + 1}` : lastHit || (showKeys ? 'Play the number keys or tap a note row' : 'Tap a note row to record')}
           {:else}

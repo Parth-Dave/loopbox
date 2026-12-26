@@ -1,4 +1,4 @@
-<!-- A lesson's circle: empty, up next, a ring that
+<!-- A lesson's circle (docs/redesign/learn-board.html, section 2): empty, up next, a ring that
      fills page by page, or sage with a tick. A dot means an answer was shown; projects are square. -->
 <script lang="ts">
   import Icon from '../kit/Icon.svelte';

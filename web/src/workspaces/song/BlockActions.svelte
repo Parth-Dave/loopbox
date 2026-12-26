@@ -1,5 +1,5 @@
 <!--
-  Phone: the picked block as a card by the thumb: its colour
+  Phone: the picked block as a card by the thumb (docs/redesign/10, B1 "peek"): its colour
   and notes, its name, sound, length and steps, then its buttons and effects. The three
   buttons match the three touch gestures: hold opens the notes, flick up writes a surprise
   pattern, tap mutes. The dots open the rest (copy, clear, delete). Under it, the gestures

@@ -1,5 +1,5 @@
 <!-- The lesson dock: Back and Next where the Studio keeps Play. On a phone, a page with a song
-     has the Studio's big Play between them. -->
+     has the Studio's big Play between them (docs/redesign/18, R4). -->
 <script lang="ts">
   import Button from '../kit/Button.svelte';
   import Icon from '../kit/Icon.svelte';

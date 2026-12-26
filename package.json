@@ -15,23 +15,29 @@
     "check:public": "node scripts/check-public-boundary.js",
     "check:layers": "node scripts/check-layers.js",
     "check:motion": "node scripts/check-motion.js",
-    "check": "npm run check:layers && npm run check:motion && npm run check:types && npm run test:unit && npm run build && npm run check:public"
+    "check": "npm run check:layers && npm run check:motion && npm run check:types && npm run test:unit && npm run build && npm run check:public",
+    "test:sound": "node tests/sound/pack.mjs && node tests/sound/render.mjs && node tests/sound/live.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@types/node": "^26.6.6",
-    "svelte-check": "^4.7.8",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.0"
+    "@playwright/test": "1.65.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "26.6.6",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
   },
   "dependencies": {
-    "@fontsource/archivo": "^5.3.0",
-    "@fontsource/bowlby-one": "^5.3.0",
-    "@fontsource/space-mono": "^5.3.0",
-    "svelte": "^5.57.3",
-    "tone": "14.8.49"
+    "@fontsource/archivo": "5.3.0",
+    "@fontsource/bowlby-one": "5.3.0",
+    "@fontsource/space-mono": "5.3.0",
+    "@strudel/core": "1.3.0",
+    "@strudel/mini": "1.3.0",
+    "@strudel/tonal": "1.3.0",
+    "@strudel/webaudio": "1.4.0",
+    "acorn": "8.19.2",
+    "superdough": "1.4.0",
+    "svelte": "5.57.3"
   },
   "license": "AGPL-3.0-only",
   "engines": {

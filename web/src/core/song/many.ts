@@ -1,4 +1,4 @@
-/* Several blocks at once: mute, surprise, copy or clear them together, as one step. */
+/* Several blocks at once (docs/redesign/10, C6): mute, surprise, copy or clear them together, as one step. */
 import { blockAt, copyBlock, editBlock, rollBlock, toggleBlock, trackById } from './actions';
 import type { Rng } from '../patterns';
 import type { Block, Song } from './types';

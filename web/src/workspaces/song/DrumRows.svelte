@@ -1,5 +1,5 @@
 <!--
-  Drum rows: every drum of the kit, grouped as
+  Drum rows (docs/redesign/12, renders 3 and 4; DEC-025): every drum of the kit, grouped as
   it sits in the kit. A ticked row is shown on this instrument; pressing a row shows it or
   takes it away. Phone: one level deeper in the notes sheet. Desktop: a floating panel.
 -->

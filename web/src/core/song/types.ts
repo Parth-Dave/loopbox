@@ -1,4 +1,5 @@
-/* The song: plain data, saved as-is. No audio objects and no screen state live here. */
+/* The song: plain data, saved as-is. No audio objects and no screen state live here.
+   See docs/redesign/02-song-model.md. */
 import type { SoundSettings } from '../audio/instruments/types';
 import type { Pattern } from '../patterns';
 import type { ScaleId } from '../theory';
@@ -31,7 +32,15 @@ export interface EffectUse {
   amount: number;
   /** The effect's one extra control, if it has one (e.g. Echo's time), 0 to 1. */
   extra?: number;
+  /** How the amount moves by itself while the song plays. Missing: it stays where it is. */
+  move?: MoveId;
+  /** How fast it moves, 0 (over eight bars) to 1 (several times a beat). */
+  speed?: number;
 }
+
+/** A slow wave, up and down; a climb that starts over; a fall that starts over; two levels in turn; a new level each time; an aimless wander. */
+export const MOVES = ['wave', 'up', 'down', 'flip', 'random', 'drift'] as const;
+export type MoveId = typeof MOVES[number];
 
 /** Steps of a block, in the block's own grid, counted from the block's start. `to` is not included. */
 export interface Span {
@@ -45,14 +54,14 @@ export interface BlockEffect extends EffectUse {
 }
 
 /** An effect on a run of bars of the song, for every instrument: from `bar` up to `to` (not
-    included). No `to`: the one bar. */
+    included). No `to`: the one bar (docs/redesign/14). */
 export interface BarEffect extends EffectUse {
   bar: number;
   to?: number;
 }
 
 /** An effect on an instrument. No `bar`: everything it plays, over the whole song as it grows.
-    With `bar` and `to`: only from bar `bar` up to `to` (not included). */
+    With `bar` and `to`: only from bar `bar` up to `to` (not included) (docs/redesign/14). */
 export interface TrackEffect extends EffectUse {
   bar?: number;
   to?: number;
@@ -70,6 +79,8 @@ export interface Block {
   grid?: number;
   /** bars x grid steps. */
   pattern: Pattern;
+  /** The block written as Strudel code instead of steps: one pattern, one bar per cycle. `pattern` is kept, for going back to steps. */
+  code?: string;
   /** Effects on the whole block or on some of its steps. */
   fx?: BlockEffect[];
 }
@@ -91,12 +102,12 @@ export interface Track {
   blocks: Block[];
   /** Effects on everything this instrument plays, or on a run of its bars. */
   fx?: TrackEffect[];
-  /** Drums: the drum rows shown, in kit order. Missing = the classic five. */
+  /** Drums: the drum rows shown, in kit order. Missing = the classic five (docs/redesign/12). */
   rows?: string[];
 }
 
 export interface Song {
-  /** Written for older readers only; nothing checks it. */
+  /** Written for older readers only; nothing checks it (docs/redesign/07, rule R10). */
   v: typeof SONG_VERSION;
   /** The song's name. Missing or empty: shown as "Untitled song". */
   title?: string;
@@ -130,7 +141,7 @@ export interface Song {
   sections?: Section[];
 }
 
-/** A named run of bars. Only a name: the sound does not change. */
+/** A named run of bars (docs/redesign/10, C5). Only a name: the sound does not change. */
 export interface Section {
   start: number;
   bars: number;

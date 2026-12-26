@@ -1,4 +1,4 @@
-/* The reported bug: "apply to the whole bar 12 for all instruments" did not
+/* The reported bug (TASK-015): "apply to the whole bar 12 for all instruments" did not
    cover the whole bar. A song with blocks of different lengths and grids around bar 12. */
 import { describe, expect, it } from 'vitest';
 import { addBar, addTrack, blockAt, defaultSong, setBlockGrid, setBlockLength } from '../../web/src/core/song/actions';
@@ -117,7 +117,7 @@ describe('the innermost place wins, even on a one-bar block', () => {
   });
 });
 
-describe('copying a bar', () => {
+describe('the model of docs/redesign/13', () => {
   it('names every place by the song: a ladder from the step out to the whole song', () => {
     const s = withEcho(song12());
     const bass = s.tracks[1]!;

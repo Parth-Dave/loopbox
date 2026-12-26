@@ -1,13 +1,12 @@
 /* Drum kit. Ported from the classic app's js/instruments.js; every number that used to be
    fixed is now a setting whose default gives that number, so the built-in kits
    are unchanged. The sound editor shows one section per drum.
-   The kit has seven more drums than the classic five: toms, rim,
+   The kit has seven more drums than the classic five (docs/redesign/12, DEC-025): toms, rim,
    crash, ride and shaker. A track shows them only once it adds their rows, and their audio
    is made the first time one is played. */
-import { hz } from '../../theory';
 import { band, bandValue, drumGain, expo, lerp, NOISES, settingOf, unexpo } from './params';
 import { defineInstrument } from './registry';
-import type { DrumInstrument, SoundSettings, ToneLib } from './types';
+import type { DrumInstrument, SoundSettings } from './types';
 
 const env = (d: number) => ({ attack: 0.001, decay: d, sustain: 0, release: 0.02 });
 
@@ -177,91 +176,4 @@ export const drums = defineInstrument<DrumInstrument>({
     'Festival': { kickPitch: 0.42, kickLen: 0.52, kickPunch: 0.92, kickDepth: 0.62, kickDrop: 0.42, snareLen: 0.26, snareTone: 0.62, clapLen: 0.42, clapTone: 0.6, hatLen: 0.15, ohatLen: 0.4, bright: 1, echo: 0.04 },
   },
   presetTags: { House: 'House', Warehouse: 'Techno', Gated: 'Synthwave', Chip: '8-bit adventure', Trap: 'Trap', Festival: 'EDM' },
-  build(T, p, out) {
-    let plan = kitPlan(p);
-    const kick = new T.MembraneSynth(plan.kick).connect(out);
-    const snF = new T.Filter(plan.snareFilter, 'highpass').connect(out);
-    const snare = new T.NoiseSynth(plan.snare).connect(snF);
-    const body = new T.MembraneSynth(plan.body).connect(out);
-    const hatF = new T.Filter(plan.hatFilter, 'highpass').connect(out);
-    const hat = new T.NoiseSynth(plan.hat).connect(hatF);
-    const ohat = new T.NoiseSynth(plan.ohat).connect(hatF);
-    const clF = new T.Filter({ ...plan.clapFilter, type: 'bandpass' }).connect(out);
-    const clap = new T.NoiseSynth(plan.clap).connect(clF);
-    const all: { dispose(): unknown }[] = [kick, snF, snare, body, hatF, hat, ohat, clF, clap];
-
-    /* The seven newer drums are made the first time one is played, in the context the kit
-       plays into (an export renders offline), so a song that never uses them costs nothing. */
-    let more = extraPlan(p);
-    const ctx = { context: out.context };
-    type Tom = 'tomlo' | 'tommid' | 'tomhi';
-    let toms: Record<Tom, InstanceType<ToneLib['MembraneSynth']>> | null = null;
-    let rim: { f: InstanceType<ToneLib['Filter']>; n: InstanceType<ToneLib['NoiseSynth']> } | null = null;
-    let cymbals: { crash: InstanceType<ToneLib['MetalSynth']>; ride: InstanceType<ToneLib['MetalSynth']> } | null = null;
-    let shaker: { f: InstanceType<ToneLib['Filter']>; n: InstanceType<ToneLib['NoiseSynth']> } | null = null;
-    const made = <N extends { dispose(): unknown }>(n: N): N => {
-      all.push(n);
-      return n;
-    };
-    const getToms = () => (toms ??= {
-      tomlo: made(new T.MembraneSynth({ ...ctx, ...more.tomlo.synth }).connect(out)),
-      tommid: made(new T.MembraneSynth({ ...ctx, ...more.tommid.synth }).connect(out)),
-      tomhi: made(new T.MembraneSynth({ ...ctx, ...more.tomhi.synth }).connect(out)),
-    });
-    const getRim = () => {
-      if (rim) return rim;
-      const f = made(new T.Filter({ ...ctx, ...more.rimFilter, type: 'bandpass' }).connect(out));
-      return (rim = { f, n: made(new T.NoiseSynth({ ...ctx, ...more.rim }).connect(f)) });
-    };
-    const getCymbals = () => (cymbals ??= {
-      crash: made(new T.MetalSynth({ ...ctx, ...more.crash.synth }).connect(out)),
-      ride: made(new T.MetalSynth({ ...ctx, ...more.ride.synth }).connect(out)),
-    });
-    const getShaker = () => {
-      if (shaker) return shaker;
-      const f = made(new T.Filter({ ...ctx, frequency: more.shakerFilter, type: 'highpass' }).connect(out));
-      return (shaker = { f, n: made(new T.NoiseSynth({ ...ctx, ...more.shaker }).connect(f)) });
-    };
-
-    return {
-      play(what, t, _gate, v) {
-        if (what === 'kick') kick.triggerAttackRelease(plan.kickHz, '8n', t, v);
-        else if (what === 'snare') { snare.triggerAttackRelease('16n', t, v); body.triggerAttackRelease(hz(plan.bodyNote), '16n', t, v); }
-        else if (what === 'hat') hat.triggerAttackRelease('32n', t, v);
-        else if (what === 'ohat') ohat.triggerAttackRelease('8n', t, v);
-        else if (what === 'clap') clap.triggerAttackRelease('16n', t, v);
-        else if (what === 'tomlo' || what === 'tommid' || what === 'tomhi') getToms()[what].triggerAttackRelease(more[what].hz, '8n', t, v);
-        else if (what === 'rim') getRim().n.triggerAttackRelease('32n', t, v);
-        else if (what === 'crash') getCymbals().crash.triggerAttackRelease(more.crash.hz, '2n', t, v);
-        else if (what === 'ride') getCymbals().ride.triggerAttackRelease(more.ride.hz, '8n', t, v);
-        else if (what === 'shaker') getShaker().n.triggerAttackRelease('16n', t, v);
-      },
-      update(next) {
-        more = extraPlan(next);
-        if (toms) for (const id of ['tomlo', 'tommid', 'tomhi'] as const) toms[id].set(more[id].synth);
-        if (rim) {
-          rim.n.set(more.rim);
-          rim.f.frequency.rampTo(more.rimFilter.frequency, 0.05);
-        }
-        if (cymbals) {
-          cymbals.crash.set(more.crash.synth);
-          cymbals.ride.set(more.ride.synth);
-        }
-        if (shaker) shaker.n.set(more.shaker);
-        plan = kitPlan(next);
-        kick.set(plan.kick);
-        snare.set(plan.snare);
-        body.set(plan.body);
-        hat.set(plan.hat);
-        ohat.set(plan.ohat);
-        clap.set(plan.clap);
-        snF.frequency.rampTo(plan.snareFilter, 0.05);
-        hatF.frequency.rampTo(plan.hatFilter, 0.05);
-        clF.frequency.rampTo(plan.clapFilter.frequency, 0.05);
-        clF.Q.rampTo(plan.clapFilter.Q, 0.05);
-        return true;
-      },
-      dispose() { all.forEach((n) => n.dispose()); },
-    };
-  },
 });

@@ -1,6 +1,6 @@
 <!--
   Practice for one lesson: five difficulties of fresh questions, four to a round. Three right out
-  of four marks the difficulty Practised. Show answer counts as a miss.
+  of four marks the difficulty Practised. Show answer counts as a miss (DEC-017).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';

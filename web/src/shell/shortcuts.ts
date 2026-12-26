@@ -99,7 +99,7 @@ function onKey(e: KeyboardEvent): void {
     }
     return;
   }
-  // Desktop: an effect in the side panel goes back to the block's notes.
+  // Desktop: an effect in the side panel goes back to the block's notes (docs/redesign/13, rule 7).
   if (key === 'Escape' && ui.sideFx) {
     e.preventDefault();
     ui.sideFx = null;

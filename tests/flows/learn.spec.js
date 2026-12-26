@@ -1,4 +1,5 @@
-/* Learn: the map of music, routes, lessons, today's round and the Studio's keys. Each runs at phone size with touch
+/* Learn: the map of music, routes, lessons, today's round and the Studio's keys
+   (docs/redesign/20-learn-plan.md, learn-plan-board.html). Each runs at phone size with touch
    and at desktop size with a mouse. */
 const { test, expect } = require('@playwright/test');
 const { isPhone, press } = require('./helpers');
@@ -40,7 +41,7 @@ async function showMe(page, info) {
 
 /** Answers the question on screen with its first choice, then Show answer if that was wrong. */
 async function answer(page, info) {
-  if (await page.locator('[data-answer-status="right"], [data-answer-status="answer"]').count()) return;
+  if (await page.locator('[data-feedback="right"], [data-feedback="answer"]').count()) return;
   const lane = page.locator('[data-question] .lane-scroll button');
   const option = page.locator('[data-question] [data-option="0"], [data-question] [data-key="0"]').first();
   if (await option.count()) await press(page, info, option);
@@ -48,7 +49,7 @@ async function answer(page, info) {
   await press(page, info, page.locator('[data-check]'));
   const show = page.locator('[data-show-answer]');
   if (await show.count()) await press(page, info, show);
-  await expect(page.locator('[data-answer-status="right"], [data-answer-status="answer"]')).toBeVisible();
+  await expect(page.locator('[data-feedback="right"], [data-feedback="answer"]')).toBeVisible();
 }
 
 /** Walks a lesson from where it opens to Done. */
@@ -197,7 +198,7 @@ test('a wrong copy says where it’s off and plays both', async ({ page }, info)
   await press(page, info, page.locator('[data-tab="3"]'));
   await press(page, info, page.locator('[data-question] [aria-label="Kick, step 2"]'));
   await press(page, info, page.locator('[data-check]'));
-  await expect(page.locator('[data-answer-status="wrong"]')).toBeVisible();
+  await expect(page.locator('[data-feedback="wrong"]')).toBeVisible();
   await expect(page.locator('[data-off]')).toContainText(/yours|Your/);
   await expect(page.locator('[data-hear-both]')).toBeVisible();
   await expect(page.locator('[data-show-answer]')).toBeVisible();

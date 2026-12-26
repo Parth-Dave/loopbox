@@ -1,9 +1,11 @@
-# Loopbox: search engines and link previews are
+# Loopbox (TASK-012, docs/redesign/11-metrics-and-bots.md): search engines and link previews are
 # welcome; crawlers that collect pages to train AI models are not.
 
 User-agent: *
 Content-Signal: search=yes, ai-train=no
 Allow: /
+Disallow: /metrics
+Disallow: /api/
 
 User-agent: GPTBot
 User-agent: ClaudeBot

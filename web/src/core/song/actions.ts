@@ -3,7 +3,8 @@
    that did not change are shared between versions.
    Blocks with equal notes share one pattern object (a copied block, a new bar,
    a pooled pattern read from storage): every edit copies a pattern before it
-   writes, so sharing is safe and keeps memory and saving small.
+   writes, so sharing is safe and keeps memory and saving small
+   (docs/redesign/08, P3).
    Phone and desktop screens call the same functions. */
 import { firstPresetName, instrument, kitOf, presetSound } from '../audio/instruments/registry';
 import '../audio/instruments';
@@ -110,12 +111,13 @@ function countNotes(p: Pattern): number {
   return n;
 }
 
-/** How many notes would be lost (merged into a neighbour) by switching the song's grid. Blocks with their own grid keep it. */
+/** How many notes would be lost (merged into a neighbour) by switching the song's grid. Blocks with their own grid
+    keep it, and code has no steps to merge. */
 export function notesLostByGrid(song: Song, toGrid: number): number {
   let lost = 0;
   for (const t of song.tracks) {
     for (const b of t.blocks) {
-      if (b.grid === undefined) lost += countNotes(b.pattern) - countNotes(remapPattern(b.pattern, song.stepsPerBar, toGrid));
+      if (b.grid === undefined && b.code === undefined) lost += countNotes(b.pattern) - countNotes(remapPattern(b.pattern, song.stepsPerBar, toGrid));
     }
   }
   return lost;
@@ -123,6 +125,7 @@ export function notesLostByGrid(song: Song, toGrid: number): number {
 
 /** How many notes one block would lose by switching to this many steps in a bar. */
 export function notesLostByBlockGrid(song: Song, block: Block, toGrid: number): number {
+  if (block.code !== undefined) return 0;
   return countNotes(block.pattern) - countNotes(remapPattern(block.pattern, gridOf(song, block), toGrid));
 }
 
@@ -222,10 +225,22 @@ function withFx(b: Block, fx: BlockEffect[] | undefined): Block {
   return next;
 }
 
+/** The same block somewhere else: its notes or code, its effects, its steps a bar and its switch. */
+function copyAt(b: Block, start: number): Block {
+  return withFx({ ...b, id: uid('b'), start }, copyFx(b.fx));
+}
+
+/** The block in steps again: the code goes, and the steps kept under it are there as they were. */
+function inSteps(b: Block): Block {
+  if (b.code === undefined) return b;
+  const { code: _gone, ...steps } = b;
+  return steps;
+}
+
 function newTrack(def: InstrumentDef): Track {
   const name = firstPresetName(def);
   const track: Track = { id: uid('t'), type: def.id, soundName: name, from: name, sound: presetSound(def, name), vol: 0, mute: false, solo: false, blocks: [] };
-  // A new Drums instrument shows a standard kit; a track without the field keeps the classic five.
+  // A new Drums instrument shows a standard kit (DEC-025); a track without the field keeps the classic five.
   if (def.kind === 'drum' && def.start) {
     const start = new Set(def.start);
     const ids = kitOf(def).filter((r) => start.has(r.id)).map((r) => r.id);
@@ -316,7 +331,17 @@ export function clearStep(song: Song, trackId: string, blockId: string, step: nu
   return rows.reduce((next, row) => setStep(next, trackId, blockId, row, step, false), song);
 }
 
-/** A new idea for the block covering this bar. An empty slot gets a new one-bar block. */
+/** Writes a block as Strudel code. Its steps are kept, for going back to them. */
+export function setBlockCode(song: Song, trackId: string, blockId: string, code: string): Song {
+  return withBlock(song, trackId, blockId, (b) => (b.code === code ? b : { ...b, code }));
+}
+
+/** Back to steps: the ones the block had before it was written as code. */
+export function setBlockSteps(song: Song, trackId: string, blockId: string): Song {
+  return withBlock(song, trackId, blockId, inSteps);
+}
+
+/** A new idea for the block covering this bar, in steps. An empty slot gets a new one-bar block. */
 export function rollBlock(song: Song, trackId: string, bar: number, rng: Rng = Math.random): Song {
   const t = trackById(song, trackId);
   if (!t) return song;
@@ -327,7 +352,7 @@ export function rollBlock(song: Song, trackId: string, bar: number, rng: Rng = M
   if (b) {
     const grid = gridOf(song, b);
     const pattern = genPattern(def, h, { rng, feel, steps: b.bars * grid, stepsPerBar: grid, beats: beatsOf(song), rows: rowsFor(def, t) });
-    return withBlock(song, trackId, b.id, (x) => ({ ...x, on: true, pattern }));
+    return withBlock(song, trackId, b.id, (x) => ({ ...inSteps(x), on: true, pattern }));
   }
   const pattern = genPattern(def, h, { rng, feel, steps: song.stepsPerBar, stepsPerBar: song.stepsPerBar, beats: beatsOf(song), rows: rowsFor(def, t) });
   return withTrack(song, trackId, (x) => placeBlock(x, newBlock(bar, pattern)));
@@ -341,7 +366,7 @@ export function fillSlot(song: Song, trackId: string, bar: number, rng: Rng = Ma
   const before = oneBar.filter((b) => b.start < bar).pop();
   const source = before ?? oneBar.find((b) => b.start > bar);
   if (!source) return rollBlock(song, trackId, bar, rng);
-  return withTrack(song, trackId, (x) => placeBlock(x, withFx(newBlock(bar, source.pattern, 1, source.grid), copyFx(source.fx))));
+  return withTrack(song, trackId, (x) => placeBlock(x, { ...copyAt(source, bar), on: true }));
 }
 
 /** Puts a block with no notes in an empty slot, for writing from scratch. */
@@ -358,8 +383,7 @@ export function copyBlock(song: Song, trackId: string, fromBar: number, toBar: n
   if (!t || !src || toBar < 0) return song;
   // A copy may not land on top of its own source.
   if (toBar < src.start + src.bars && toBar + src.bars > src.start) return song;
-  const copy: Block = withFx({ ...newBlock(toBar, src.pattern, src.bars, src.grid), on: src.on }, copyFx(src.fx));
-  return grow(withTrack(song, trackId, (x) => placeBlock(x, copy)));
+  return grow(withTrack(song, trackId, (x) => placeBlock(x, copyAt(src, toBar))));
 }
 
 export function clearBlock(song: Song, trackId: string, bar: number): Song {
@@ -399,6 +423,16 @@ export function setGroove(song: Song, trackId: string, blockId: string, name: st
   return setBlockPattern(song, trackId, blockId, groovePattern(def, groove, { steps: b.bars * grid, stepsPerBar: grid, beats: beatsOf(song), rows: rowsFor(def, t) }));
 }
 
+/** Even hits: this many hits of one drum, spread as evenly as they go over every bar of the block (Strudel's euclid). */
+export function evenHits(song: Song, trackId: string, blockId: string, row: string, hits: number): Song {
+  const t = trackById(song, trackId);
+  const b = t && blockById(t, blockId);
+  if (!b || !isDrumPattern(b.pattern)) return song;
+  const grid = gridOf(song, b);
+  const lane = Array.from({ length: b.bars * grid }, (_, i) => (((i % grid) * hits) % grid < hits ? 1 : 0));
+  return setBlockPattern(song, trackId, blockId, { ...b.pattern, [row]: lane });
+}
+
 /** Replaces a note block's notes with the song's chords, one per beat. */
 export function useChords(song: Song, trackId: string, blockId: string): Song {
   const t = trackById(song, trackId);
@@ -412,11 +446,12 @@ export function useChords(song: Song, trackId: string, blockId: string): Song {
 
 export type PatternTool = 'mutate' | 'left' | 'right' | 'up' | 'down' | 'clear';
 
-/** The editor's tools: a small change (mutate), slide in time, move up or down, or wipe. */
+/** The editor's tools: a small change (mutate), slide in time, move up or down, or wipe. They work on steps, so a
+    block written as code is left alone, except by Clear, which leaves an empty block in steps. */
 export function editBlock(song: Song, trackId: string, blockId: string, tool: PatternTool, rng: Rng = Math.random): Song {
   const t = trackById(song, trackId);
   const b = t && blockById(t, blockId);
-  if (!t || !b) return song;
+  if (!t || !b || (b.code !== undefined && tool !== 'clear')) return song;
   const def = instrument(t.type);
   let p: Pattern = b.pattern;
   if (tool === 'mutate') p = mutate(def, p, { rng, feel: styleOf(song.style)?.feel, stepsPerBar: gridOf(song, b), beats: beatsOf(song), rows: rowsFor(def, t) });
@@ -426,8 +461,10 @@ export function editBlock(song: Song, trackId: string, blockId: string, tool: Pa
     p = shiftSteps(p, dir);
     const fx = shiftFx(b.fx, dir, patternSteps(p), gridOf(song, b));
     return withBlock(song, trackId, blockId, (x) => withFx({ ...x, pattern: p }, fx));
-  } else if (tool === 'clear') p = emptyPattern(def, patternSteps(p));
-  else if (!isDrumPattern(p)) p = shiftRows(p as NotePattern, tool === 'up' ? 1 : -1);
+  } else if (tool === 'clear') {
+    p = emptyPattern(def, patternSteps(p));
+    return withBlock(song, trackId, blockId, (x) => ({ ...inSteps(x), pattern: p }));
+  } else if (!isDrumPattern(p)) p = shiftRows(p as NotePattern, tool === 'up' ? 1 : -1);
   return p === b.pattern ? song : setBlockPattern(song, trackId, blockId, p);
 }
 
@@ -439,8 +476,7 @@ export function addBar(song: Song): Song {
   const tracks = song.tracks.map((t) => {
     const prev = blockAt(t, last);
     if (!prev || prev.bars !== 1) return t;
-    const copy: Block = withFx({ ...newBlock(song.length, prev.pattern, 1, prev.grid), on: prev.on }, copyFx(prev.fx));
-    return { ...t, blocks: [...t.blocks, copy] };
+    return { ...t, blocks: [...t.blocks, copyAt(prev, song.length)] };
   });
   return { ...song, length: song.length + 1, tracks };
 }
@@ -461,7 +497,7 @@ function withNewBar(song: Song, at: number, copyOf?: number): Song {
         blocks.push(withFx({ ...b, bars: b.bars + 1, pattern: insertBarIntoPattern(b.pattern, at - b.start, grid, copyIn) }, insertBarFx(b.fx, at - b.start, grid, copyIn)));
       } else {
         blocks.push(b);
-        if (copyOf !== undefined && b.bars === 1 && b.start === copyOf) blocks.push(withFx({ ...b, id: uid('b'), start: at }, copyFx(b.fx)));
+        if (copyOf !== undefined && b.bars === 1 && b.start === copyOf) blocks.push(copyAt(b, at));
       }
     }
     return withTrackFx({ ...t, blocks }, insertTrackBarFx(t.fx, at, copyOf));
@@ -515,7 +551,7 @@ export function removeBar(song: Song, bar: number): Song {
 /* ---------- instruments ---------- */
 
 /** Adds an instrument with one idea, repeated in every bar so it is heard wherever the song is playing.
-    `sound` starts it on a built-in or saved sound instead of its first one (Add an instrument). */
+    `sound` starts it on a built-in or saved sound instead of its first one (Add an instrument, docs/redesign/12). */
 export function addTrack(song: Song, type: string, rng: Rng = Math.random, sound?: string): Song {
   const def = instrument(type);
   const track = newTrack(def);
@@ -525,7 +561,7 @@ export function addTrack(song: Song, type: string, rng: Rng = Math.random, sound
   return sound ? setSound(added, track.id, sound) : added;
 }
 
-/* ---------- drum rows ---------- */
+/* ---------- drum rows (docs/redesign/12, DEC-025) ---------- */
 
 /** The drum rows a track shows, top first: its own choice, or the classic five when it has none. */
 export function shownRows(def: DrumInstrument, track: Pick<Track, 'rows'>): DrumRow[] {
@@ -595,7 +631,7 @@ export function homeSound(song: Song, track: Track): SoundSettings | undefined {
 
 /** Changes one setting of a sound. The sound no longer counts as the named preset. */
 export function setSoundParam(song: Song, trackId: string, key: string, value: number | string): Song {
-  // Settings are kept to three decimals, so saving and sharing write them exactly.
+  // Settings are kept to three decimals, so saving and sharing write them exactly (docs/redesign/07, "Values on a grid").
   const v = typeof value === 'number' ? milli(value) : value;
   return withTrack(song, trackId, (x) => ({ ...x, soundName: null, sound: { ...x.sound, [key]: v } as Track['sound'] }));
 }

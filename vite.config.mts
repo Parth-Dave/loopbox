@@ -1,8 +1,8 @@
-// Build settings for the app in web/.
+// Build settings for the redesigned app in web/ (see docs/redesign/01-foundation.md).
 // Two builds:
-//   npm run build       preview and flow tests: page marked noindex.
-//   npm run build:live  indexable build (`--mode live`): the page can be indexed.
-// Learn is open in both since 2026-12-07.
+//   npm run build       staging (and the flow tests): page marked noindex.
+//   npm run build:live  loopbox.party (`--mode live`): the page can be indexed (TASK-011, 2026-11-16).
+// Learn is open in both since 2026-12-07 (TASK-017).
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
@@ -23,7 +23,7 @@ function livePage(): Plugin {
 }
 
 /** The Studio's own page, studio.html: the home page with the shared-song link preview, since a shared
-    song opens at /studio#s=…. A static host serves it at /studio. */
+    song opens at /studio#s=… (docs/redesign/16, L6). Cloudflare serves it at /studio. */
 function studioPage(): Plugin {
   const swaps: [string, string][] = [
     ['<link rel="canonical" href="https://loopbox.party/">', '<link rel="canonical" href="https://loopbox.party/studio">'],
@@ -57,10 +57,10 @@ export default defineConfig(({ mode }) => ({
   publicDir: 'static',
   plugins: [svelte(), ...(mode === 'live' ? [livePage()] : []), studioPage()],
   define: {
-    // Learn is open on staging and live since 2026-12-07.
+    // Learn is open on staging and live since 2026-12-07 (TASK-017).
     __LEARN_OPEN__: 'true',
     // The build number (minutes since 2020), saved as `library.app`: an older open copy of the app
-    // that reads a higher number asks for a reload.
+    // that reads a higher number asks for a reload (docs/redesign/07, "Keeping saved songs safe").
     __APP_BUILD__: JSON.stringify(Math.floor((Date.now() - Date.UTC(2020, 0, 1)) / 60000)),
   },
   build: {

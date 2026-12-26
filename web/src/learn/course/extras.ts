@@ -1,5 +1,5 @@
 /* Extras: sound, effects and mixing. Optional, with their own progress; the main path does not
-   need them. They use the Studio's sound knobs, effects and loudness sliders. */
+   need them (DEC-017). They use the Studio's sound knobs, effects and loudness sliders. */
 import { addEffect, effectsOn, removeEffect } from '../../core/song/effects';
 import { setSoundParam, setVolume } from '../../core/song/actions';
 import type { Song } from '../../core/song/types';

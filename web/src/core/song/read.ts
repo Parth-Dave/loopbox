@@ -1,4 +1,4 @@
-/* The one reader for songs.
+/* The one reader for songs (docs/redesign/07, "The repairing reader"; DEC-018).
    Browser storage, song files and share strings all come through here.
 
    It never throws and never refuses a song for one bad part: a missing value
@@ -25,7 +25,7 @@ import {
 } from './fields';
 import { defaultGrid, fitProgression, meterOf, validMeter } from './meter';
 import { readSections } from './sections';
-import { SONG_VERSION, type Block, type BlockEffect, type EffectUse, type SavedSound, type Song, type Track, type TrackEffect } from './types';
+import { MOVES, SONG_VERSION, type Block, type BlockEffect, type EffectUse, type SavedSound, type Song, type Track, type TrackEffect } from './types';
 
 export interface Notice {
   kind: 'dropped' | 'changed' | 'newer';
@@ -99,6 +99,7 @@ function readEffect(r: Reader, raw: unknown, where: string): EffectUse | null {
   }
   const out: Obj = { ...others(raw, EFFECT_KEYS), type: raw.type };
   r.scalars(out, raw, EFFECT_FIELDS, `${where}, ${raw.type}`);
+  if (MOVES.some((move) => move === raw.move)) out.move = raw.move;
   out.id = r.id(raw.id, 'fx');
   return out as unknown as EffectUse;
 }
@@ -262,6 +263,7 @@ function readSound(r: Reader, def: InstrumentDef, raw: Obj, where: string): Soun
     delete out.wave;
     r.note('changed', `${where}: a wave this version does not know went back to the usual one`);
   }
+  if (typeof raw.sample !== 'string' || !/^sample_[a-z0-9_]{1,36}$/.test(raw.sample)) delete out.sample;
   if (raw.partials !== undefined) {
     if (Array.isArray(raw.partials) && raw.partials.every((x) => typeof x === 'number' && Number.isFinite(x))) {
       out.partials = (raw.partials as number[]).slice(0, MAX_PARTIALS).map((x) => Math.min(1, Math.max(0, milli(x))));
@@ -306,6 +308,7 @@ function readBlock(r: Reader, def: InstrumentDef, raw: Obj, pattern: unknown, ct
   }
   const out: Obj = { ...others(raw, [...BLOCK_KEYS, 'p']), id: r.id(raw.id, 'b'), start: raw.start, bars, on: raw.on === undefined ? true : raw.on !== false, pattern: p };
   if (raw.on !== undefined && typeof raw.on !== 'boolean') r.note('changed', `${at}: whether the block is on could not be read; it is on`);
+  if (typeof raw.code === 'string') out.code = raw.code;
   if (raw.grid !== undefined) out.grid = raw.grid;
   const fx = readBlockEffects(r, raw.fx, steps, at);
   if (fx) out.fx = fx;
@@ -485,7 +488,7 @@ function read(raw: unknown): ReadResult {
     }
     if (list.length) out.barFx = list;
   }
-  // An instrument's effects on a run of its bars: the run must lie in the song.
+  // An instrument's effects on a run of its bars: the run must lie in the song (docs/redesign/14).
   for (const t of tracks) {
     if (!t.fx?.some((f) => f.bar !== undefined)) continue;
     const length = out.length as number;

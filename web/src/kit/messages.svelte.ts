@@ -1,4 +1,4 @@
-/* The message bar's content: what just happened, or a problem,
+/* The message bar's content (docs/redesign/10, D1): what just happened, or a problem,
    with an optional action such as Undo. One at a time; a new one replaces the old one.
    A message runs out on its own unless it is a problem that needs a press; a finger or
    pointer resting on it pauses the count. */
@@ -16,7 +16,7 @@ export interface Message {
   text: string;
   kind: MessageKind;
   action?: MessageAction;
-  /** A second action, shown before the first: "Move instead" beside Undo. */
+  /** A second action, shown before the first: "Move instead" beside Undo (docs/redesign/14). */
   also?: MessageAction;
   /** How long it stays, in ms. 0 = until it is pressed or swiped away. */
   stay: number;

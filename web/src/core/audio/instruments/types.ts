@@ -1,10 +1,5 @@
-/* Shapes shared by every instrument. An instrument is data plus one build()
-   function; screens and the engine read the data and never special-case an id. */
-
-/** The Tone.js library, passed in so instrument files never import it themselves.
-    That keeps the definitions loadable in unit tests, where there is no audio. */
-export type ToneLib = typeof import('tone');
-export type AudioNodeLike = import('tone').ToneAudioNode;
+/* Shapes shared by every instrument. An instrument is pure catalog data: screens and
+   the sound engine read the data, and platform/strudel voices render it without Tone.js. */
 
 /** 'custom' is a stack of harmonics set by rule or drawn bar by bar (see harmonics.ts). */
 export type WaveId = 'sine' | 'triangle' | 'square' | 'sawtooth' | 'bell' | 'custom';
@@ -13,10 +8,11 @@ export type WaveId = 'sine' | 'triangle' | 'square' | 'sawtooth' | 'bell' | 'cus
     plus (for a drawn custom wave) the level of each harmonic. A missing setting means
     its default, which is the value the sound engine used before the setting existed. */
 export interface SoundSettings {
+  sample?: string;
   wave?: WaveId;
   /** Drawn harmonic levels, 0 to 1, harmonic 1 first. Only for wave 'custom'. */
   partials?: number[];
-  [param: string]: number | WaveId | number[] | undefined;
+  [param: string]: number | string | number[] | undefined;
 }
 
 export interface ParamDef {
@@ -71,29 +67,7 @@ export interface DrumRow {
   help: string;
 }
 
-export interface Articulation {
-  /** A written gate bypasses the sound's Note length setting. */
-  exact?: boolean;
-  slide?: boolean;
-  tie?: boolean;
-  dive?: number;
-}
-
-/** What build() returns: something that can play, change, and be thrown away. */
-export interface Voice {
-  /** Drums: `what` is a row id. Notes: `what` is a list of MIDI notes and `gate` is the note length.
-      `velocity` is how hard (1 = as always; the Loud and Soft effects change it). */
-  play(what: string | number[], time: number, gate?: string | number, velocity?: number, articulation?: Articulation): void;
-  /** Attack at key-down and return the release to use at key-up. */
-  hold?(what: number[], time: number): (time: number) => void;
-  settle?(time: number): void;
-  stopHeld?(time: number): void;
-  /** Change the settings in place, so ringing notes carry on. false: it cannot, so build a new voice. */
-  update?(p: SoundSettings): boolean;
-  dispose(): void;
-}
-
-/** The print inks an instrument row can use. */
+/** The print inks an instrument row can use (see docs/redesign/03-ui-kit.md). */
 export type Ink = 'cobalt' | 'rose' | 'marigold' | 'sage' | 'orange' | 'violet';
 
 interface InstrumentBase {
@@ -111,7 +85,6 @@ interface InstrumentBase {
   presets: Record<string, SoundSettings>;
   /** Optional headings for built-in style sounds. Unmarked presets appear first. */
   presetTags?: Record<string, string>;
-  build(T: ToneLib, p: SoundSettings, out: AudioNodeLike): Voice;
 }
 
 export interface DrumInstrument extends InstrumentBase {

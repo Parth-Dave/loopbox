@@ -1,5 +1,6 @@
 /* The kit's own promises, checked on the gallery page (#gallery):
-   the floating-panel rules and the gesture recogniser. */
+   the floating-panel rules and the gesture recogniser
+   (docs/redesign/03-ui-kit.md). */
 const { test, expect } = require('@playwright/test');
 const { isPhone, openApp, press, hold, flickUp, holdDrag, mouseDrag, toast, panel } = require('./helpers');
 

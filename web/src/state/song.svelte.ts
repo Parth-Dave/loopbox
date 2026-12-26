@@ -1,5 +1,6 @@
 /* The song the screen shows: the Studio's session (core/session.ts) mirrored
-   into Svelte state, with My songs and saving to this browser around it.
+   into Svelte state, with My songs and saving to this browser around it
+   (docs/redesign/07, "My songs" and "Keeping saved songs safe").
    Screens never change the song themselves: they call apply() with one of the
    functions from core/song/actions (usually through state/commands.ts).
 
@@ -17,7 +18,8 @@ import type { KV, Opened, SongSaver } from '../core/song/persist';
 import type { Notice } from '../core/song/read';
 import { describeChange } from '../core/song/describe';
 import type { SavedSound, Song } from '../core/song/types';
-import type { ToneLib } from '../core/audio/instruments/types';
+import type { SoundEngine } from '../core/play';
+import { countEvent } from '../platform/metrics';
 import { appBuild } from '../platform/site';
 import { keepStorage, openSongStore, tabChannel } from '../platform/storage';
 
@@ -40,7 +42,7 @@ class SongStore {
   canRedo = $state(false);
   /** Words for the steps Undo would take back, newest first (the undo list, D2). */
   undoNames = $state.raw<string[]>([]);
-  /** What the reader had to repair when the open song was read. Shown by shell/Problems.svelte. */
+  /** What the reader had to repair when the open song was read (docs/redesign/07, "The repairing reader"). Shown by shell/Problems.svelte. */
   notices = $state.raw<Notice[]>([]);
   /** Counts up each time a song with repairs is opened, so the message shows once per opening. */
   noticesAt = $state(0);
@@ -76,7 +78,7 @@ class SongStore {
   private tab = Math.random().toString(36).slice(2);
 
   /** The open song, its undo and its player. Saves wait 400 ms after the last change, so a drag is one save.
-      Sound joins when the Studio loads (useSound): the home page draws the song without Tone.js. */
+      Sound joins when the Studio loads (useSound): the home page draws the song without Strudel. */
   readonly session = createSession({
     song: this.song,
     undoSteps: 100,
@@ -85,8 +87,8 @@ class SongStore {
   });
 
   /** Gives the open song its sound: called once, when the Studio's code has loaded. */
-  useSound(tone: ToneLib): void {
-    this.session.useSound(tone);
+  useSound(engine: SoundEngine): void {
+    this.session.useSound(engine);
   }
 
   constructor() {
@@ -301,6 +303,7 @@ class SongStore {
     const before = this.session.song;
     if (!this.session.apply(fn, opts)) return false;
     this.nameStep(describeChange(before, this.session.song));
+    countEvent('edit', { p: 'studio' });
     if (this.visiting) {
       this.visiting = false;
       this.before = null;

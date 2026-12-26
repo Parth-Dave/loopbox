@@ -1,4 +1,5 @@
-/* The home page at "/", with the Studio at "/studio" and Learn at "/learn". */
+/* The home page at "/", with the Studio at "/studio" and Learn at "/learn"
+   (docs/redesign/home-board.html, directions A and C). */
 const { test, expect } = require('@playwright/test');
 const { isPhone, block, press } = require('./helpers');
 
@@ -82,3 +83,4 @@ test('More has a Home row, and night mode set on home carries into the Studio', 
   await press(page, info, page.getByRole('link', { name: /Open Studio/ }));
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+

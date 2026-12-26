@@ -1,4 +1,4 @@
-// Unit tests cover web/src/core only: code with no UI and no live audio.
+// Unit tests cover web/src/core only: code with no UI and no live audio (DEC-011).
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

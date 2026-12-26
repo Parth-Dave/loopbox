@@ -1,5 +1,5 @@
 <!--
-  Blocks or Mix: the same song rows show the blocks, or one
+  Blocks or Mix (docs/redesign/10, A2): the same song rows show the blocks, or one
   fader per instrument. Desktop: both choices side by side. Phone: one chip that
   names the other view. V switches too.
 -->

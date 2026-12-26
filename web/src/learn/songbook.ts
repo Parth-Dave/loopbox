@@ -1,4 +1,4 @@
-/* Save to My songs, for the two project lessons. The song goes into
+/* Save to My songs, for the two project lessons (docs/redesign/15, decision 5). The song goes into
    the same song library the Studio saves to; the song that was open in the Studio stays open. */
 import { gridOf, remapPattern } from '../core/song/actions';
 import { SongLibrary } from '../core/song/library';

@@ -1,3 +1,6 @@
+/metrics
+  X-Robots-Tag: noindex
+
 # Built files carry a hash in their name, so a returning visitor can keep them for good.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

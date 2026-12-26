@@ -1,5 +1,5 @@
 <!--
-  The four block gestures as small pictures. `cards`: the
+  The four block gestures as small pictures (docs/redesign/10, B7, D6). `cards`: the
   bigger teaching cards under a short song, with a way to hide them; otherwise one line
   of chips by the thumb. Every gesture also has a button.
 -->

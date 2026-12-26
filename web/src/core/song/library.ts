@@ -1,4 +1,4 @@
-/* My songs: several songs in one browser.
+/* My songs (docs/redesign/07, "My songs"; DEC-021): several songs in one browser.
 
    Database `loopbox`, store `song` (no database upgrade):
      library            which song is open, their order, and a card per song for the list

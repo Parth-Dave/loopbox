@@ -1,5 +1,5 @@
 <!--
-  The song's panel, opened from the song's name: its name,
+  The song's panel (docs/redesign/10, A3), opened from the song's name: its name,
   tempo, key, chords, time signature and swing, how loud the whole song is, and the
   effects heard on everything. Phone: a sheet whose rows go one level deeper.
   Desktop: the side panel when nothing is picked; rows open their small panels.

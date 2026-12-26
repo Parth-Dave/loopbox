@@ -1,7 +1,7 @@
 /* Time signature (meter): how many beats a bar has, and which note is one beat.
    4/4 is four quarter notes; 3/4 three; 6/8 six eighth notes.
 
-   Rules:
+   Rules (TASK-006, docs/redesign/02-song-model.md):
    - A song chooses its meter when it is started. Songs saved before meters
      existed have no `meter` field and are 4/4, so nothing is ever retimed.
    - The song has one chord per beat, so `prog` is as long as the bar has beats.

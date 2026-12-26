@@ -1,4 +1,4 @@
-/* "Where it's off": after a wrong Check on a copy question, the first
+/* "Where it's off" (docs/redesign/20, section 4): after a wrong Check on a copy question, the first
    place the learner's grid differs from the clip, said in one line. */
 import { instrument } from '../core/audio/instruments';
 import { blockAt, gridOf, trackById } from '../core/song/actions';

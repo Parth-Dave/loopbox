@@ -1,5 +1,6 @@
 <!--
-  One picture of part of a sound, drawn from its settings. Big and draggable on a section page,
+  One picture of part of a sound, drawn from its settings (the approved renders,
+  docs/redesign/sound-effects-board.html). Big and draggable on a section page,
   tiny and still in the section list. Dragging changes the same settings as the
   knobs beside it, so picture and knobs always agree.
     bars    harmonic levels; drag a bar to set it, double-click to put it back on the rule

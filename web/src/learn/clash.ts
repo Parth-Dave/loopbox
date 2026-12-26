@@ -1,4 +1,4 @@
-/* "Why does this sound off?": the first note in a bar that rubs
+/* "Why does this sound off?" (docs/redesign/20, section 5): the first note in a bar that rubs
    against the chord under it, said in words, and the bar with that note moved onto the chord. */
 import { instrument } from '../core/audio/instruments';
 import { beatsOf, blockAt, gridOf, harmonyOf, setStep, trackById } from '../core/song/actions';

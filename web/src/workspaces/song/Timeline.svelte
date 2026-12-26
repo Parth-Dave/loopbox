@@ -2,8 +2,9 @@
   The song as a grid: one row per instrument, one column per bar.
   It scrolls both ways; the bar numbers and instrument names stay put.
   There is no limit on bars or instruments, so only what is on screen is drawn.
+  Look: docs/redesign/design-board.html (".tl").
   Effects on the song's bars are drawn over their bars only, each with a tab; the open effect's
-  mark is outlined, and its tab and ends drag.
+  mark is outlined, and its tab and ends drag (docs/redesign/14, effect-drag-board.html).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -165,7 +166,7 @@
     return out;
   });
 
-  /* ---------- effect marks ---------- */
+  /* ---------- effect marks (docs/redesign/effect-marks-board.html) ---------- */
 
   /** Effects on a block, for its rail. Remembered per block, since blocks are only replaced when they change. */
   const fxRails = new WeakMap<SongBlock, BlockFx | undefined>();
@@ -180,7 +181,7 @@
     return out;
   }
 
-  /** Effects on bars of the song, every instrument: each run of bars once. */
+  /** Effects on bars of the song, every instrument: each run of bars once (docs/redesign/14). */
   const colRuns = $derived((song.barFx ?? []).filter((f) => effectDef(f.type)).map((f) => ({ id: f.id, type: f.type, from: f.bar, to: f.to ?? f.bar + 1 })));
   /** Effect kinds on the bars where a run starts, for the pill there, in the order they were added. */
   const barFx = $derived.by(() => {
@@ -272,7 +273,7 @@
 
   const allOf = (t: Track): string[] => typesOf((t.fx ?? []).filter((u) => u.bar === undefined));
 
-  /* ---------- the open effect's mark: outline, tab and ends, and dragging them ---------- */
+  /* ---------- the open effect's mark: outline, tab and ends, and dragging them (docs/redesign/14) ---------- */
 
   const openAt = $derived(ui.openFx && !mixing ? findEffect(song, ui.openFx) : null);
   const openRun = $derived(openAt ? runOf(song, openAt.target) : null);
@@ -648,7 +649,7 @@
   /** The picked block, for the ring that travels to it (E5). With several picked, each has its own ring. */
   const picked = $derived(ui.many.length ? null : (cells.find((c) => isSelected(c)) ?? null));
   const manyKeys = $derived(new Set(ui.many.map((s) => s.trackId + ':' + s.bar)));
-  /** Where copies of an effect would land, while the pointer is on a Copy to chip. */
+  /** Where copies of an effect would land, while the pointer is on a Copy to chip (docs/redesign/13, rule 7). */
   const previews = $derived.by(() => {
     const pv = ui.fxPreview;
     if (!pv) return [];
@@ -1698,7 +1699,7 @@
   .head.gone { display: none; }
   .teachrow { grid-column: 1 / -1; position: sticky; left: 0; transition: opacity var(--t-large) var(--ease-settle); }
 
-  /* Effects on the song's bars. A run on an instrument tints only its bars. */
+  /* Effects on the song's bars (docs/redesign/14). A run on an instrument tints only its bars. */
   .rband.run { margin: -4px -4px; }
   /* The bar numbers over a run of bars join up: only the run's first and last cells have sides. */
   .num.fx:not(.fxl) { margin-left: 0; padding-left: 0; border-left: 0; border-top-left-radius: 0; }

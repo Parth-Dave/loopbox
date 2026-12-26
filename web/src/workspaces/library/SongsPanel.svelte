@@ -1,5 +1,5 @@
 <!--
-  My songs: every song in this browser. Press a song
+  My songs (docs/redesign/07, "My songs"; FLOW-30): every song in this browser. Press a song
   to open it; "…" renames, copies or deletes it. Phone: one level deeper from More. Desktop:
   the popover under the song's name, with the name itself at the top.
 -->

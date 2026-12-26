@@ -1,4 +1,4 @@
-/* The flow matrix, one test per row.
+/* The flow matrix, one test per row (docs/redesign/04-screens-and-flows.md).
    Each test runs at phone size with touch and at desktop size with a mouse. */
 const { test, expect } = require('@playwright/test');
 const { steady, isPhone, openApp, block, press, hold, driftHold, flickUp, holdDrag, mouseDrag, dragIn, addInstrument, addBar, toast, panel, counter, openSongRow, openInstrument, showView, needsSound } = require('./helpers');
@@ -306,7 +306,7 @@ test('FLOW-13 undo and redo', async ({ page }, info) => {
   await expect(counter(page)).toHaveAttribute('aria-label', 'Bar 1 of 2');
   await press(page, info, undo);
   await expect(counter(page)).toHaveAttribute('aria-label', 'Bar 1 of 1');
-  // Undo says what it took back, and offers to bring it back.
+  // Undo says what it took back, and offers to bring it back (docs/redesign/10, D2).
   await expect(toast(page)).toContainText('Undone: Bar 2 added');
   if (isPhone(info)) {
     await page.locator('[data-open="more"]').tap();
@@ -472,8 +472,8 @@ test('narrow phone keeps selected metadata and navigation reachable', async ({ p
   await expect(page.locator('[data-song-title]')).toBeVisible();
   await expect(page.locator('[data-play]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'More', exact: true })).toBeVisible();
-  const layoutSize = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth }));
-  expect(layoutSize.width).toBeLessThanOrEqual(layoutSize.viewport);
+  const metrics = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth }));
+  expect(metrics.width).toBeLessThanOrEqual(metrics.viewport);
 });
 
 test('night mode keeps the phone controls readable and in bounds', async ({ page }, info) => {
@@ -484,15 +484,15 @@ test('night mode keeps the phone controls readable and in bounds', async ({ page
   await page.locator('[data-open="more"]').tap();
   await page.locator('[data-more="night"]').tap();
   await expect(page.locator('[data-more="night"]')).toHaveAttribute('aria-pressed', 'true');
-  const layoutSize = await page.evaluate(() => ({
+  const metrics = await page.evaluate(() => ({
     width: document.documentElement.scrollWidth,
     viewport: innerWidth,
     paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(),
     ink: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),
   }));
-  expect(layoutSize.width).toBeLessThanOrEqual(layoutSize.viewport);
-  expect(layoutSize.paper).toBe('#1d2135');
-  expect(layoutSize.ink).toBe('#e6e5dd');
+  expect(metrics.width).toBeLessThanOrEqual(metrics.viewport);
+  expect(metrics.paper).toBe('#1d2135');
+  expect(metrics.ink).toBe('#e6e5dd');
   await page.locator('[data-more="night"]').tap();
 });
 

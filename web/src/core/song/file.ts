@@ -1,4 +1,4 @@
-/* The song file: `<title>.loopbox`, a text file holding
+/* The song file (docs/redesign/07, "Song file"): `<title>.loopbox`, a text file holding
    {"loopbox":1,"song":{…}} with the song as stored. It is read by the one repairing reader, so
    it follows the same rules as browser storage and links. "Open a file" also takes a text file
    holding a link or a code. The device's saved sounds and the other songs are not included. */

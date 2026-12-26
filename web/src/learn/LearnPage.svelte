@@ -1,8 +1,8 @@
 <!--
-  Learn at "/learn": the map of music, a lesson, practice, today's round and
+  Learn at "/learn" (docs/redesign/15, 20): the map of music, a lesson, practice, today's round and
   the glossary. Lessons play on their own session (LearnAudio) and never change the Studio's song.
   Progress stays on this device (progress.ts). "/learn?lesson=swing" opens that lesson, which is
-  where the Studio's "Learn this" goes. The Studio's keys work here: Space, H,
+  where the Studio's "Learn this" goes. The Studio's keys work here (docs/redesign/18): Space, H,
   Ctrl+Z, and the grid keys on the grid in use.
 -->
 <script lang="ts">
@@ -13,6 +13,7 @@
   import Icon from '../kit/Icon.svelte';
   import { input } from '../kit/input.svelte';
   import { inApp } from '../kit/route.svelte';
+  import { countEvent } from '../platform/metrics';
   import type { LearnAudio, LearnPlayback } from './audio';
   import { lessonById, topicOf } from './course';
   import { roundFor } from './course/round';
@@ -60,8 +61,10 @@
   });
 
   function persist(p: Progress): void {
+    const before = progress;
     progress = p;
     saveProgress(p);
+    for (const id of Object.keys(p.lessons)) if (p.lessons[id]!.done && !before.lessons[id]?.done) countEvent('level', { p: 'learn' });
   }
   function show(next: View): void {
     audio?.stop();

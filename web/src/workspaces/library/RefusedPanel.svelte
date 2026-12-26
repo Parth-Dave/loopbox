@@ -1,5 +1,5 @@
 <!--
-  When a shared song cannot open: the reason in
+  When a shared song cannot open (docs/redesign/07, "Opening a shared song", step 2): the reason in
   plain words and what to try. The song that was open stays open behind it.
 -->
 <script lang="ts">

@@ -1,5 +1,5 @@
 <!--
-  Desktop mixer drawer: along the bottom, one strip per
+  Desktop mixer drawer (docs/redesign/10, A7): along the bottom, one strip per
   instrument and one for the whole song, so every level can be seen and set at once
   while the song stays in view. X, or the Mixer button in the song's corner, opens and closes it.
 -->

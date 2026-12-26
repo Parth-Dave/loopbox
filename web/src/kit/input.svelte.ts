@@ -1,5 +1,5 @@
 /* Which layout to use. "desktop" needs a wide screen AND a mouse; everything
-   else, including tablets, gets the phone layout. */
+   else, including tablets, gets the phone layout (docs/redesign/03-ui-kit.md). */
 
 const DESKTOP_QUERY = '(min-width: 900px) and (hover: hover) and (pointer: fine)';
 

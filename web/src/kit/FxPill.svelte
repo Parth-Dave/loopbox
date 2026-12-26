@@ -1,5 +1,6 @@
 <!--
-  Kit effect pill: the marks of the effects on a wider part of the song, as one small button. Ink for the song and a bar of the song; the
+  Kit effect pill: the marks of the effects on a wider part of the song, as one small button
+  (docs/redesign/effect-marks-board.html). Ink for the song and a bar of the song; the
   instrument's own ink for an instrument. Up to three marks, then "+n". Solid hot while heard.
 -->
 <script lang="ts">

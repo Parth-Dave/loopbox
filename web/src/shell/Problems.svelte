@@ -1,5 +1,5 @@
 <!--
-  Problems are shown, not hidden: sound the browser refused, a newer
+  Problems are shown, not hidden (docs/redesign/10, D3): sound the browser refused, a newer
   copy of the app that saved here, and a song that had to be repaired when it was opened.
   Each one becomes a message with the press that fixes it. Draws nothing itself.
 -->

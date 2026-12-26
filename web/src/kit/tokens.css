@@ -1,6 +1,7 @@
 /* Loopbox design tokens ("Print club", approved 2026-11-14).
    The one place colours, shapes, type and motion are defined. Screens and
-   components use these names and never write their own values. */
+   components use these names and never write their own values.
+   Source of truth for the look: docs/redesign/design-board.html */
 
 :root {
   /* Paper (day) */
@@ -73,7 +74,7 @@
   /* Touch: anything pressed with a finger is at least this big */
   --touch: 44px;
 
-  /* Motion: four times and two curves. Every move uses these. */
+  /* Motion: four times and two curves (docs/redesign/10, E1). Every move uses these. */
   --t-press: 80ms;  /* a button drops onto its ledge, a step turns on */
   --t-quick: 140ms; /* menus, the selection ring, a block popping in, messages */
   --t-move: 220ms;  /* sheets, deeper pages, Blocks to Mix, a bar folding shut */

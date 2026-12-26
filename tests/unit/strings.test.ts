@@ -1,8 +1,9 @@
-/* Piano and Guitar: their string models, and how they fit the shared instrument model. */
+/* Piano and Guitar (DEC-024): their string models, and how they fit the shared instrument model
+   (docs/work/TASK-013-procedural-instruments.md, "Review against the instrument model"). */
 import { describe, expect, it } from 'vitest';
-import { instrument, PARAMS, presetSound, type NoteInstrument, type ToneLib } from '../../web/src/core/audio/instruments';
+import { instrument, PARAMS, presetSound, type NoteInstrument } from '../../web/src/core/audio/instruments';
 import { guitarWave, pianoWave, stringPlan, stringWave } from '../../web/src/core/audio/instruments/strings-model';
-import { cutoff, mountTrack, sendAmt, type AudioGraph } from '../../web/src/core/audio/engine';
+import { cutoff, filterShape, sendAmt } from '../../web/src/core/audio/instruments/shaping';
 import { addTrack, defaultSong, setSoundPatch } from '../../web/src/core/song/actions';
 import { readSong } from '../../web/src/core/song/read';
 import { readShare, writeShare } from '../../web/src/core/song/share';
@@ -43,25 +44,6 @@ function measuredPitch(data: Float32Array, rate: number, expected: number): numb
   const left = score(best - 1), right = score(best + 1);
   const offset = .5 * (left - right) / (left - 2 * peak + right);
   return rate / (best + offset);
-}
-
-/** Just enough of Tone.js to build a track and a string voice, counting what is made and freed. */
-function fakeTone(offline = false) {
-  const made = { sources: 0, buffers: 0, freed: 0, filter: null as Record<string, unknown> | null, send: 0 };
-  const param = (value: number) => ({ value, rampTo(v: number) { this.value = v; } });
-  class Node { connect() { return this; } dispose() { made.freed++; } }
-  const T = {
-    Filter: class extends Node { frequency: ReturnType<typeof param>; Q = param(1); rolloff: number;
-      constructor(o: Record<string, number>) { super(); made.filter = o; this.frequency = param(o.frequency!); this.rolloff = o.rolloff!; } },
-    Channel: class extends Node { volume = param(0); },
-    Gain: class extends Node { gain: ReturnType<typeof param>; constructor(v: number) { super(); made.send = v; this.gain = param(v); } },
-    Meter: class extends Node { getValue() { return 0; } },
-    ToneAudioBuffer: { fromArray(data: Float32Array) { made.buffers++; return { length: data.length, duration: data.length / 44100, dispose() { made.freed++; } }; } },
-    ToneBufferSource: class extends Node { constructor() { super(); made.sources++; } start() {} stop() {} },
-    Time: (t: string | number) => ({ toSeconds: () => (typeof t === 'number' ? t : 0.5) }),
-    getContext: () => ({ sampleRate: 44100, isOffline: offline }),
-  };
-  return { T: T as unknown as ToneLib, made };
 }
 
 describe('procedural piano and guitar', () => {
@@ -130,29 +112,12 @@ describe('piano and guitar fit the shared instrument model', () => {
     expect(stringPlan(instrument('piano'), { strum: 1 }).strum).toBe(0);
   });
 
-  it('a sound with Brightness and Echo taken away plays at their defaults, as the panel shows', () => {
-    const { T, made } = fakeTone();
-    const graph = { T, master: {}, fxIn: {} } as unknown as AudioGraph;
-    const track = mountTrack(graph, instrument('piano'), {});
-    expect(made.filter!.frequency).toBeCloseTo(cutoff(0.8));
-    track.setSound({ bright: 0.3, echo: 0.5 });
-    expect(track.filter.frequency.value).toBeCloseTo(cutoff(0.3));
-    expect(track.send.gain.value).toBeCloseTo(sendAmt(0.5));
-    // The synths' defaults are 0, as num() gave before.
-    mountTrack(graph, { ...instrument('lead'), build: () => ({ play() {}, dispose() {} }) }, {});
-    expect(made.filter!.frequency).toBeCloseTo(cutoff(0));
-  });
-
-  it('frees every note and buffer it made; an offline download keeps its notes until then', () => {
-    for (const offline of [false, true]) {
-      const { T, made } = fakeTone(offline);
-      const voice = instrument('guitar').build(T, presetSound(instrument('guitar'), 'Steel'), {} as never);
-      voice.play([48, 52, 55], 0, '4n', 1);
-      voice.play([48, 52, 55], 1, '4n', 1);
-      expect(made.sources).toBe(6);
-      expect(made.buffers).toBe(3);
-      voice.dispose();
-      expect(made.freed).toBe(9);
-    }
+  it('keeps the brightness filter and echo send math at their defaults when settings are missing', () => {
+    expect(cutoff(0)).toBeCloseTo(150, 9);
+    expect(cutoff(1)).toBeCloseTo(20000, 9);
+    expect(filterShape(instrument('piano'), {}).Q).toBeCloseTo(1, 9);
+    expect(filterShape(instrument('piano'), {}).rolloff).toBe(-12);
+    expect(sendAmt(0)).toBe(0);
+    expect(sendAmt(0.5)).toBeCloseTo(0.225, 9);
   });
 });

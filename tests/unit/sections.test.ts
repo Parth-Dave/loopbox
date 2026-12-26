@@ -1,4 +1,4 @@
-/* Named sections. */
+/* Named sections (docs/redesign/10, C5). */
 import { describe, expect, it } from 'vitest';
 import { addBar, defaultSong, removeBar } from '../../web/src/core/song/actions';
 import { readSong } from '../../web/src/core/song/read';

@@ -1,4 +1,4 @@
-/* Opening a shared song from a link, a code or a file.
+/* Opening a shared song from a link, a code or a file (docs/redesign/07, "Opening a shared song").
    The reader runs; a refusal opens one panel that says why, otherwise the song opens as a visitor. */
 import { readSongFile } from '../../core/song/file';
 import type { ReadResult } from '../../core/song/read';

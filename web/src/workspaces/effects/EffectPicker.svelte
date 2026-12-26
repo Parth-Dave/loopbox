@@ -1,6 +1,6 @@
 <!--
   FLOW-26, "Add an effect" (design board): where it plays is chosen first, on the same "Plays on"
-  ladder as the effect itself, then an effect from the applicable groups.
+  ladder as the effect itself (docs/redesign/13), then an effect from the applicable groups.
   Picking one adds it and opens it. On desktop, from the notes, it sits in the side panel (`side`).
 -->
 <script lang="ts">

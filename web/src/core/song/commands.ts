@@ -1,4 +1,4 @@
-/* Song changes as commands. Each one
+/* Song changes as commands (docs/redesign/08, "Commands"; DEC-020). Each one
    states its parts: the change itself, the words that say what happened, and
    how a run of small changes groups into one undo step. Studio's command list
    (state/commands.ts) runs them and adds its own follow-ups (selection, coach
@@ -9,9 +9,9 @@
 import { effect } from '../audio/effects/registry';
 import { instrument, kitOf } from '../audio/instruments/registry';
 import {
-  addBar, addEmptyBlock, addTrack, blockById, blocksInWay, clearBlock, copyBlock, defaultSong, deleteMySound, editBlock, fillSlot,
+  addBar, addEmptyBlock, addTrack, blockAt, blockById, blocksInWay, clearBlock, copyBlock, defaultSong, deleteMySound, editBlock, fillSlot,
   notesLostByBlockGrid, insertBar, duplicateBar, removeBar, removeTrack, rollBlock, saveMySound, setBlockGrid, setBlockLength, setGroove, setMaster, setTitle, setMute,
-  clearStep, setDrumRow, setNoteLength, setProgression, setSolo, setSound, setSoundParam, setSoundPatch, setStep, setVolume, toggleBlock, trackById, trackName, useChords, type PatternTool,
+  clearStep, evenHits, setBlockCode, setBlockSteps, setDrumRow, setNoteLength, setProgression, setSolo, setSound, setSoundParam, setSoundPatch, setStep, setVolume, toggleBlock, trackById, trackName, useChords, type PatternTool,
 } from './actions';
 import type { SoundSettings } from '../audio/instruments/types';
 import { addEffect, barsWords, copyEffectTo, copyToTracks, findEffect, fxNews, joinedBars, moveEffect, placeWords, removeEffect, removeEffects, retypeEffect, runOf, setEffect, setRun, stretchWords, takeOffBars, type FxTarget } from './effects';
@@ -42,7 +42,7 @@ export function nameIn(song: Song, trackId: string): string {
 
 const fxLabel = (song: Song, id: string): string => effect(findEffect(song, id)?.use.type ?? '')?.label ?? 'Effect';
 const barsLong = (bars: number): string => (bars === 1 ? '1 bar long' : `${bars} bars long`);
-type Amounts = { amount?: number; extra?: number };
+type Amounts = { amount?: number; extra?: number; move?: import('./types').MoveId | null; speed?: number };
 
 /** ". It replaced the Muffle that was there", ". It joined with the Muffle on bars 5–6", or nothing. */
 function newsWords(label: string, news: 'joined' | 'replaced' | null, bars = ''): string {
@@ -84,7 +84,11 @@ export const commands = {
   fill: command((s, trackId: string, bar: number) => fillSlot(s, trackId, bar)),
   startEmpty: command((s, trackId: string, bar: number) => addEmptyBlock(s, trackId, bar)),
   newIdea: command((s, trackId: string, bar: number) => rollBlock(s, trackId, bar), {
-    said: (_b, after, trackId, _bar) => `Surprise me for ${nameIn(after, trackId)}`,
+    said: (before, after, trackId, bar) => {
+      const track = trackById(before, trackId);
+      const code = track && blockAt(track, bar)?.code !== undefined;
+      return `Surprise me for ${nameIn(after, trackId)}${code ? ', in steps in place of its code' : ''}`;
+    },
   }),
   copyTo: command((s, trackId: string, fromBar: number, toBar: number) => copyBlock(s, trackId, fromBar, toBar), {
     said: (_b, _a, _t, _f, toBar) => `Copied to bar ${toBar + 1}`,
@@ -94,6 +98,15 @@ export const commands = {
   groove: command((s, trackId: string, blockId: string, name: string) => setGroove(s, trackId, blockId, name), {
     said: (_b, _a, _t, _id, name) => `${name} groove`,
   }),
+  /** Even hits on one drum row. Trying other numbers, one after another, is one undo step. */
+  evenHits: command((s, trackId: string, blockId: string, row: string, hits: number) => evenHits(s, trackId, blockId, row, hits), {
+    merge: (_t, blockId, row, _h) => `even:${blockId}:${row}`,
+  }),
+  /** A block written as Strudel code. Typing is one undo step, by its gesture. */
+  setCode: command((s, trackId: string, blockId: string, code: string, _gesture: string) => setBlockCode(s, trackId, blockId, code), {
+    merge: (_t, blockId, _c, gesture) => `code:${blockId}:${gesture}`,
+  }),
+  toSteps: command((s, trackId: string, blockId: string) => setBlockSteps(s, trackId, blockId), { said: () => 'Back to steps' }),
   useChords: command((s, trackId: string, blockId: string) => useChords(s, trackId, blockId), { said: () => 'Using the song’s chords' }),
   setBlockGrid: command((s, trackId: string, blockId: string, grid: number) => setBlockGrid(s, trackId, blockId, grid), {
     said: (before, _a, trackId, blockId, grid) => {
@@ -158,7 +171,7 @@ export const commands = {
   /** "Plays on": the same effect, somewhere else. One of the same kind already there is replaced
       (or, on the song's bars, joined or trimmed), and that is said. */
   moveEffect: command((s, id: string, target: FxTarget) => moveEffect(s, id, target), { said: (before, after, id, _target) => movedSaid(before, after, id) }),
-  /** The Bars row and the ends of an effect's mark: the bars it covers. */
+  /** The Bars row and the ends of an effect's mark: the bars it covers (docs/redesign/14). */
   setEffectRun: command((s, id: string, from: number, to: number, all: boolean) => setRun(s, id, from, to, all), {
     said: (before, after, id, _from, _to, _all) => movedSaid(before, after, id),
   }),

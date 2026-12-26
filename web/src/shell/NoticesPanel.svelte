@@ -1,4 +1,4 @@
-<!-- What the reader had to repair when a song was opened, in plain words. -->
+<!-- What the reader had to repair when a song was opened, in plain words (docs/redesign/07, "The repairing reader"). -->
 <script lang="ts">
   import { songStore } from '../state/song.svelte';
 </script>

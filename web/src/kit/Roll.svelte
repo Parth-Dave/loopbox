@@ -1,4 +1,4 @@
-<!-- A number that rolls to its new value: the old one slides up and away, the new one comes up from below. -->
+<!-- A number that rolls to its new value (docs/redesign/10, E7): the old one slides up and away, the new one comes up from below. -->
 <script lang="ts">
   import { ms, settle, T } from './motion';
 

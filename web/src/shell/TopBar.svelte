@@ -2,7 +2,7 @@
   The bar across the top (design board ".p-top" and ".d-top").
   Phone: wordmark, "?" and the song chip: its name over the tempo and key. Pressing it opens the song.
   Desktop (G4): wordmark and the song's name, then Play, the bar counter, tempo and key together,
-  then Undo, Redo, What's this? and More. There are no tabs: each thing opens from itself.
+  then Undo, Redo, What's this? and More. There are no tabs: each thing opens from itself (docs/redesign/10).
 -->
 <script lang="ts">
   import { KEYS, SCALES } from '../core/theory';

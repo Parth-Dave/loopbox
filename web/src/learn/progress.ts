@@ -1,5 +1,5 @@
-/* How far a learner has got, on this device only. Lesson depth,
-   lessons done and practice difficulty stay separate. */
+/* How far a learner has got, on this device only (docs/redesign/15, "Progress"). Lesson depth,
+   lessons done and practice difficulty stay separate (DEC-017). */
 import type { Song } from '../core/song/types';
 import { OUTLINE, routeLessons } from './course/outline';
 import type { LessonInfo, RouteId } from './course/types';
@@ -108,3 +108,4 @@ export function doneIn(p: Progress, lessons: LessonInfo[]): number {
 export function begun(p: Progress): boolean {
   return OUTLINE.some((l) => markOf(stateOf(p, l.id)) !== 'none');
 }
+

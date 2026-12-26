@@ -1,4 +1,5 @@
-/* The repairing reader and the small stored form. */
+/* The repairing reader and the small stored form (docs/redesign/07: rules R1 to
+   R11, "The repairing reader", "Only what differs is written"). */
 import { describe, expect, it } from 'vitest';
 import { Sequencer } from '../../web/src/core/audio/sequencer';
 import { addBar, addTrack, defaultSong, setBlockGrid, setBlockLength, setStep, toggleBlock } from '../../web/src/core/song/actions';

@@ -1,5 +1,5 @@
 <!--
-  An instrument's panel: everything about one instrument in one
+  An instrument's panel (docs/redesign/10, A1): everything about one instrument in one
   place, opened by pressing its name. It wears the instrument's colour and shape.
     Sound    ready-made sounds as cards (F1), Original or Mine (F2), the Brightness and
              Space pad, Punch, then the stages of the sound, each a page of its own
@@ -8,6 +8,7 @@
   Phone: a tall sheet with its own header and Done. Desktop: the side panel.
 -->
 <script lang="ts">
+  import { kits, samples } from '../../platform/strudel/library';
   import { tick } from 'svelte';
   import { instrument, presetGroups } from '../../core/audio/instruments';
   import { levelsOf } from '../../core/audio/instruments/harmonics';
@@ -52,7 +53,7 @@
   });
   /** A stage of the sound open in place of the list, if any. */
   let open = $state<string | null>(null);
-  /** A drum's section shows only while its row is on the instrument. */
+  /** A drum's section shows only while its row is on the instrument (docs/redesign/12). */
   const sections = $derived(def && track ? shownSections(def, track) : []);
   $effect.pre(() => {
     if (open && !sections.some((s) => s.id === open)) open = null;
@@ -251,6 +252,19 @@
               onclick={() => (saving = !saving)}
             ><b>+ Save mine</b><small>keep this sound</small></button>
           </div>
+          <label class="library">
+            <span>{def.kind === 'drum' ? 'Drum library' : 'Sample library'}</span>
+            <select aria-label="Sample library" value={track.sound.sample ?? ''}
+              onchange={(e) => {
+                cmd.setSoundPatch(trackId, { sample: e.currentTarget.value || undefined }, 'sample:' + e.timeStamp);
+                hear();
+              }}>
+              <option value="">Use preset voice</option>
+              {#each Object.entries(def.kind === 'drum' ? kits : samples) as [name, entry]}
+                <option value={'sample_' + name}>{entry.label}</option>
+              {/each}
+            </select>
+          </label>
           {#if def.presetTags}
             <details class="style-sounds" open={!!track.soundName && Object.hasOwn(def.presetTags ?? {}, track.soundName)}>
               <summary>Style sounds</summary>
@@ -345,6 +359,8 @@
 {/if}
 
 <style>
+  .library { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; font-size: 13px; }
+  .library select { font: inherit; color: inherit; border: 1px solid currentColor; background: var(--paper); border-radius: 8px; padding: 7px; }
   .style-sounds summary { font-size: 12px; color: var(--mute); cursor: pointer; }
   .style-name { font: 700 10px var(--font-mono); color: var(--mute); margin: 7px 0 4px; }
   .inst {

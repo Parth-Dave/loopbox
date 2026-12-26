@@ -1,5 +1,5 @@
 /* Comparing songs as music. Block and effect ids are made fresh each time a
-   song is opened (they are not stored), so a song
+   song is opened (they are not stored: docs/redesign/07, rule R11), so a song
    read back from storage equals the saved one apart from those ids. */
 import type { Song } from '../../../web/src/core/song/types';
 

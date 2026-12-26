@@ -77,7 +77,7 @@ test('Record loops the block at half speed and keeps taking number keys after Pl
     await page.waitForTimeout(200);
   }
   await expect(editor.locator('[data-step][aria-pressed="true"]')).toHaveCount(3);
-  await expect(editor.locator('[data-record-status]')).toContainText('bar 1');
+  await expect(editor.locator('[data-record-feedback]')).toContainText('bar 1');
   await editor.locator('[data-record-play]').click();
   await expect(page.locator('[data-play]')).toHaveAttribute('aria-pressed', 'false');
 });

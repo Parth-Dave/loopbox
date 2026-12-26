@@ -1,6 +1,6 @@
 <!--
   Desktop layout: the top bar, the song on the left, and on the right a side panel that
-  follows what you picked: the song when nothing is picked, an
+  follows what you picked (docs/redesign/10, A5): the song when nothing is picked, an
   instrument when you press its name, a block's notes when you press a block. A trail
   says where you are. The mixer drawer (A7) opens along the bottom, and the line at the
   very bottom says what the thing under the pointer does, with the saved mark (G3, D7).
@@ -40,7 +40,7 @@
     slot ? `Bar ${two(slot.bar + 1)}${slot.block && slot.block.bars > 1 ? `–${two(slot.bar + slot.block.bars)}` : ''}` : '',
   );
 
-  /** An effect shown in the side panel, and its name for the trail. */
+  /** An effect shown in the side panel (docs/redesign/13, rule 7; 14, E6), and its name for the trail. */
   const side = $derived(focus.kind !== 'block' || slot ? ui.sideFx : null);
   /** The instrument an effect shown from the song belongs to, for the trail ("Song › Bass › Muffle"). */
   const sideTrack = $derived.by(() => {
@@ -57,7 +57,7 @@
 
   /* ---------- the line at the bottom (G3) ---------- */
   const KEYS_LINE = 'Space play · R surprise me · M mute · D copy to next bar · V mix · Ctrl+K find anything · ? all keys';
-  /** While an effect is open, its tab takes keys of its own. */
+  /** While an effect is open, its tab takes keys of its own (docs/redesign/14). */
   const FX_KEYS_LINE = 'Tab on the effect · ← → a bar · ↑ ↓ an instrument · D copy to the next bars · Alt as you let go: move';
   let said = $state<{ title: string; text: string } | null>(null);
   function hover(e: PointerEvent): void {

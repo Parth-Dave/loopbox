@@ -1,0 +1,18 @@
+Isolated instrument hits from the Versilian Community Sample Library (CC0 1.0).
+https://github.com/sgossner/VCSL/tree/2a79b53be5a3b8d273bdc9491a6dc3e129cf3dd1
+https://creativecommons.org/publicdomain/zero/1.0/
+
+marimba.wav   Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav
+glock.wav   Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav
+clav.wav   Electrophones/TX81Z/Clavisynth/Clavisynth_C5_vl1.wav
+epiano.wav   Electrophones/TX81Z/FM Piano/FMPiano_C5_vl1.wav
+vibes.wav   Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v1_rr1_Main.wav
+recorder.wav   Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_C4_rr1_Main.wav
+kick.wav   Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr1_Sum.wav
+snare.wav   Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v2_rr2_Mid.wav
+clap.wav   Idiophones/Struck Idiophones/Claps/SoloClap_vl1.wav
+hat.wav   Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v1_rr1_Mid.wav
+conga.wav   Membranophones/Struck Membranophones/Conga/Tumba_HitFM_v2_rr2_Sum.wav
+wood.wav   Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav
+tamb.wav   Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav
+shaker.wav   Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Up_rr2.wav

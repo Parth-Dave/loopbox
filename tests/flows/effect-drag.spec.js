@@ -1,4 +1,5 @@
-/* effects on a stretch of bars, narrowed again and dragged like blocks.
+/* TASK-016: effects on a stretch of bars, narrowed again and dragged like blocks
+   (docs/redesign/14-effect-ranges-and-drag.md, effect-drag-board.html storyboards A to D).
    The board's song: 8 bars; Drums in two 4-bar blocks, Bass in every bar, Lead over bars 3–4
    and 7–8, Piano over bars 1–4. Bass has a Muffle on all its bars, Lead a Muffle of its own
    (other settings) on bars 3–4, and Drums a Muffle on step 3 of bar 4. */

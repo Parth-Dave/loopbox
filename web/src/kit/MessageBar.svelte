@@ -1,5 +1,5 @@
 <!--
-  The message bar. Mount it once, at the end of the app.
+  The message bar (docs/redesign/10, D1). Mount it once, at the end of the app.
   Icon, words, an action such as Undo, and a thin line that runs out. A finger or
   pointer resting on it pauses the line; a swipe sideways or down sends it away.
   It sits above every panel, so an open sheet never hides it.

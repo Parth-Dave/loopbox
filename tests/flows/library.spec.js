@@ -1,4 +1,4 @@
-/* My songs, sharing, the song file and download,
+/* My songs, sharing, the song file and download (docs/redesign/07, FLOW-28 to FLOW-32 and FLOW-34),
    and inserting or duplicating a bar (FLOW-09). Each runs at phone size with touch and at desktop
    size with a mouse. */
 const fs = require('fs');

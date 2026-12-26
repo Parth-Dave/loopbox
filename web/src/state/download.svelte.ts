@@ -1,11 +1,11 @@
 /* Download as audio (FLOW-32): renders the open song, or some of its bars, into a WAV and saves it.
    The steps are shown in the Download panel, which can be closed: the work carries on and a
    message says when the file is saved. The live sound waits meanwhile (Session.holdSound). */
-import { renderWav, type RenderRange } from '../core/audio/render';
+import type { RenderRange } from '../core/play';
 import { fileName } from '../core/song/file';
 import { messages } from '../kit/messages.svelte';
 import { saveFile } from '../platform/files';
-import { tone } from '../platform/tone';
+import { engine } from '../platform/strudel/engine';
 import { songStore } from './song.svelte';
 
 export type DownloadStep = 'idle' | 'ready' | 'playing' | 'writing' | 'saving' | 'done' | 'failed';
@@ -34,7 +34,7 @@ class Download {
     // Let the panel show its first step before the work takes the main thread.
     await new Promise((r) => setTimeout(r, 30));
     try {
-      const wav = await renderWav(tone, song, range, {
+      const wav = await engine.render(song, range, {
         onBar: (done) => {
           if (run !== this.run) return;
           this.step = 'playing';

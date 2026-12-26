@@ -57,7 +57,7 @@ Listen at [the sound check page](http://127.0.0.1:5173/#soundcheck) and in a son
 | `npm run build` then `npm run preview` | Inspect a preview at [port 4173](http://127.0.0.1:4173/) |
 | `npm run build:live` then `npm run check:public` | Build indexable pages and check the output before hosting |
 
-Install the [test browsers](../CONTRIBUTING.md#checks) before running the flows. Run one suite at a time. The [static site test](../tests/flows/static.spec.js) checks that the three main pages work with only same-origin static requests.
+Install the [test browsers](../CONTRIBUTING.md#checks) before running the flows. Run one suite at a time. Flows run against `vite preview` (static files only); feedback and metrics API calls are mocked inside the flow specs.
 
 Serve **only the contents of `dist/`** at the origin root. Serve `index.html` for `/` and `/learn`, and `studio.html` for `/studio`. Preserve query strings for lesson links. The [redirects](../web/static/_redirects) and [headers](../web/static/_headers) describe the intended behavior for hosts that support those files. Test direct navigation to both pages after a hard reload. The browser handles the shared-song fragment.
 

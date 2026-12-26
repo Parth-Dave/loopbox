@@ -1,5 +1,5 @@
 <!--
-  One Studio part on a lesson's song.
+  One Studio part on a lesson's song (docs/redesign/15, "Every interactive part is a Studio part").
   Each change goes through the same core song function the Studio's command calls.
 -->
 <script lang="ts">

@@ -1,5 +1,5 @@
 <!--
-  Download: the whole song or some bars as a
+  Download (docs/redesign/07, "Download as audio"; FLOW-32): the whole song or some bars as a
   stereo WAV, with its name, length and size first; then the steps while it works. The panel can
   be closed while it works: a message says when the file is saved.
 -->

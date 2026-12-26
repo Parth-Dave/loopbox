@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allEffects, effect, rollRepeats, velocityOf } from '../../web/src/core/audio/effects/registry';
-import { crushLevels, fxTargets, muffleHz } from '../../web/src/core/audio/effects/chain';
+import { crushLevels, fxTargets, muffleHz } from '../../web/src/core/audio/effects/sound';
 import { Sequencer } from '../../web/src/core/audio/sequencer';
 import {
   addBar, addTrack, copyBlock, defaultSong, editBlock, removeBar, setBlockGrid, setBlockLength, setGrid,
@@ -23,7 +23,7 @@ describe('effect list', () => {
   it('has every effect on the redesign board, with words and a drawing', () => {
     expect(allEffects().map((e) => e.label)).toEqual([
       'Echo', 'Crush', 'Drive', 'Muffle', 'Thin', 'Dust', 'Hall', 'Spread', 'Pan', 'Swirl', 'Pump', 'Chop',
-      'Sweep', 'Rise', 'Swell', 'Stop', 'Loud', 'Soft', 'Roll', 'Octave up', 'Arp', 'Dive',
+      'Sweep', 'Rise', 'Swell', 'Stop', 'Loud', 'Soft', 'Roll', 'Octave up', 'Arp', 'Dive', 'Backwards', 'Chance', 'Every few',
     ]);
     for (const e of allEffects()) {
       expect(e.draw?.(0.5, 0.5), e.id).toBeDefined();

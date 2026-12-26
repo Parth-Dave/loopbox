@@ -163,7 +163,7 @@ export const PARAMS: Record<string, ParamDef> = {
   hatTone: { label: 'Tone', lo: 'dark', hi: 'airy', voice: 'hat', help: 'Which part of the hat noise is kept: lower and darker, or only the airy top.' },
   hatVol: { label: 'Loudness', lo: 'quiet', hi: 'loud', voice: 'hat', help: 'How loud both hi-hats are next to the other drums.' },
 
-  /* ---- Piano and Guitar's strings (strings.ts) ---- */
+  /* ---- Piano and Guitar's strings (strings.ts, DEC-024) ---- */
   hardness: { label: 'Strike', lo: 'soft', hi: 'hard',
     help: 'How hard the piano hammer or guitar pick excites the string. A harder strike has a brighter start.' },
   damping: { label: 'Damping', lo: 'ringing', hi: 'muted',
@@ -173,7 +173,7 @@ export const PARAMS: Record<string, ParamDef> = {
   strum: { label: 'Strum', lo: 'together', hi: 'spread',
     help: 'Spreads the notes of a guitar chord from low to high, up to 30 milliseconds between strings. Single notes stay on the beat.' },
 
-  /* ---- the drums added to the kit after the classic five ---- */
+  /* ---- the drums added to the kit after the classic five (docs/redesign/12) ---- */
   tomPitch: { label: 'Tom pitch', short: 'Pitch', lo: 'low', hi: 'high', voice: 'tommid',
     help: 'How the three toms are tuned. They move together, a few notes apart, low tom lowest.' },
   tomLen: { label: 'Tom length', short: 'Length', lo: 'tight', hi: 'boomy', voice: 'tommid', help: 'How long the toms ring.' },

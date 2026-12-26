@@ -1,6 +1,6 @@
 <!--
   FLOW-15: the More menu: what belongs to the app rather than to the song. At the top, the
-  open song's name, My songs, Share and Download; the song's own settings
+  open song's name, My songs, Share and Download (docs/redesign/07); the song's own settings
   are one row away, in the Song panel. "Night mode" switches the paper between day and night
   and stays open, so it can be switched back. Below Learn, a link to the Loopbox Discord.
   The last line says where songs are kept.
@@ -9,6 +9,7 @@
   import { meterOf } from '../core/song/meter';
   import { KEYS, SCALES } from '../core/theory';
   import MenuItem from '../kit/MenuItem.svelte';
+  import LicenceNote from '../kit/LicenceNote.svelte';
   import Icon from '../kit/Icon.svelte';
   import { panels } from '../kit/panels.svelte';
   import { messages } from '../kit/messages.svelte';
@@ -16,7 +17,7 @@
   import { songStore } from '../state/song.svelte';
   import { ui } from '../state/ui.svelte';
   import { inApp, route } from '../kit/route.svelte';
-  import { contactEmail, discordUrl, learnOpen, sourceUrl } from '../platform/site';
+  import { contactEmail, discordUrl, learnOpen, sourceRequestMailto, sourceUrl } from '../platform/site';
   import { input } from '../kit/input.svelte';
   import { mod, openFind, openKeys } from './actions';
   import { openStylePicker } from '../workspaces/song/open-style';
@@ -26,6 +27,7 @@
   import SharePanel from '../workspaces/library/SharePanel.svelte';
   import SongsPanel from '../workspaces/library/SongsPanel.svelte';
   import PrivacyPanel from '../workspaces/library/PrivacyPanel.svelte';
+  import FeedbackPanel from '../workspaces/library/FeedbackPanel.svelte';
   import { download } from '../state/download.svelte';
 
   const song = $derived(songStore.song);
@@ -102,15 +104,15 @@
     }}
   >Show the starter hints</MenuItem>
   <MenuItem icon="moon" data-more="night" aria-pressed={ui.night} detail={ui.night ? 'On' : 'Off'} onclick={() => ui.toggleNight()}>Night mode</MenuItem>
+  <MenuItem icon="feedback" more data-more="feedback" data-help="Tell us what went wrong, or what you'd like Loopbox to do." data-help-title="Send feedback" onclick={() => panels.push({ id: 'feedback', title: 'Send feedback', component: FeedbackPanel, props: { page: 'studio' } })}>Send feedback</MenuItem>
   <MenuItem icon="privacy" more data-more="privacy" data-help="Where your songs are kept, and what Loopbox never does." data-help-title="Privacy" onclick={() => panels.push({ id: 'privacy', title: 'Privacy', component: PrivacyPanel })}>Privacy</MenuItem>
   {#if learnOpen}
     <a class="link-row" href="/learn" use:inApp onclick={() => panels.close()}><Icon name="learn" />Learn · lessons</a>
   {:else}
     <span class="link-row soon" data-learn-soon data-help="Short lessons on rhythm, notes, chords and songs. Coming soon." data-help-title="Learn"><Icon name="learn" />Learn · coming soon</span>
   {/if}
-  <a class="link-row" href={sourceUrl} target="_blank" rel="noopener" data-more="source" data-help="Read the code or contribute on GitHub." data-help-title="Source code">Source code</a>
-  {#if discordUrl}<a class="link-row" href={discordUrl} target="_blank" rel="noopener" data-more="discord" data-help="Talk with other people making songs on Loopbox. Opens Discord in a new tab." data-help-title="Discord"><Icon name="community" />Join us on Discord</a>{/if}
-  {#if contactEmail}<a class="link-row" href="mailto:{contactEmail}" data-more="contact" data-help="Write to {contactEmail}. Opens your email app." data-help-title="Contact us"><Icon name="mail" />Contact us</a>{/if}
+  <a class="link-row" href={discordUrl} target="_blank" rel="noopener" data-more="discord" data-help="Talk with other people making songs on Loopbox. Opens Discord in a new tab." data-help-title="Discord"><Icon name="community" />Join us on Discord</a>
+  <a class="link-row" href="mailto:{contactEmail}" data-more="contact" data-help="Write to {contactEmail}. Opens your email app." data-help-title="Contact us"><Icon name="mail" />Contact us</a>
   <MenuItem
     icon="plus"
     danger
@@ -118,6 +120,7 @@
     onclick={() => openStylePicker({ meter: meterOf(song), nest: true })}
   >Start a new song</MenuItem>
   <p class="privacy" data-privacy>Your songs stay in this browser. Nothing is uploaded.</p>
+  <LicenceNote sourceHref={sourceUrl ?? sourceRequestMailto} />
 </div>
 
 <style>

@@ -1,11 +1,10 @@
-/* Lead and Chords share one synth builder. Ported from the classic app's js/instruments.js;
+/* Lead and Chords share one synth plan. Ported from the classic app's js/instruments.js;
    every number that used to be fixed is now a setting whose default gives that
    number, so the built-in sounds are unchanged (tests/unit/instruments.test.ts). */
-import { hz } from '../../theory';
 import { expo, lerp, settingOf, unexpo } from './params';
 import { defineInstrument } from './registry';
-import { curveOptions, customTrim, gateOf, noteEnvelope, oscillatorOptions, playShape, startWobble, SYNTH_SECTIONS, wobbler, type PlayShape } from './shaping';
-import type { AudioNodeLike, Control, InstrumentDef, NoteInstrument, SoundSettings, ToneLib, Voice, WaveId } from './types';
+import { curveOptions, customTrim, noteEnvelope, oscillatorOptions, playShape, SYNTH_SECTIONS, type PlayShape } from './shaping';
+import type { Control, InstrumentDef, NoteInstrument, SoundSettings, WaveId } from './types';
 
 export interface SynthPlan {
   fm: boolean;
@@ -36,73 +35,6 @@ export function synthPlan(def: InstrumentDef, p: SoundSettings, trim: number): S
   if (tune) options.detune = tune;
   const level = wave === 'custom' ? -11 + customTrim(p) : wave === 'sine' || wave === 'triangle' ? -11 : -16;
   return { fm: false, options, volume: level + trim, play: playShape(def, p) };
-}
-
-export function synthBuilder(def: InstrumentDef, T: ToneLib, p: SoundSettings, out: AudioNodeLike, trim: number): Voice {
-  let plan = synthPlan(def, p, trim);
-  const { input, vib } = wobbler(T, plan.play, out);
-  const s: import('tone').PolySynth<any> = plan.fm ? new T.PolySynth(T.FMSynth, plan.options) : new T.PolySynth(T.Synth, plan.options as any);
-  s.volume.value = plan.volume;
-  s.connect(input);
-  const bends: { voice: import('tone').Synth | import('tone').FMSynth; freeAt: number }[] = [];
-  return {
-    play(what, t, gate, velocity, articulation) {
-      if (typeof what === 'string' || !what.length) return;
-      startWobble(vib, plan.play, t);
-      const pitches = what.map((n) => hz(n + plan.play.shift));
-      const duration = gateOf(T, gate ?? '8n', plan.play, articulation?.exact);
-      if (!articulation?.dive) {
-        s.triggerAttackRelease(pitches, duration, t, velocity);
-        return;
-      }
-      const held = T.Time(duration).toSeconds();
-      for (const pitch of pitches) {
-        let slot = bends.find((b) => b.freeAt <= t);
-        if (!slot && bends.length < 12) {
-          const voice = plan.fm ? new T.FMSynth(plan.options) : new T.Synth(plan.options);
-          voice.volume.value = plan.volume;
-          voice.connect(input);
-          slot = { voice, freeAt: 0 };
-          bends.push(slot);
-        }
-        slot ??= bends.reduce((first, item) => item.freeAt < first.freeAt ? item : first);
-        const { voice } = slot;
-        if (slot.freeAt > t) voice.frequency.cancelScheduledValues(t);
-        voice.triggerAttackRelease(pitch, held, t, velocity);
-        voice.frequency.exponentialRampToValueAtTime(pitch * 2 ** (-articulation.dive / 12), t + Math.max(0.01, held * 0.9));
-        slot.freeAt = t + held + T.Time(voice.envelope.release).toSeconds();
-      }
-    },
-    hold(what, time) {
-      const pitches = what.map((n) => hz(n + plan.play.shift));
-      startWobble(vib, plan.play, time);
-      s.triggerAttack(pitches, time);
-      return (up) => s.triggerRelease(pitches, up);
-    },
-    update(next) {
-      const nextPlan = synthPlan(def, next, trim);
-      // Bell is a different kind of synth, and Wobble adds a node: those need a new voice.
-      if (nextPlan.fm !== plan.fm || !nextPlan.play.wobble !== !plan.play.wobble) return false;
-      s.set(nextPlan.options);
-      s.volume.rampTo(nextPlan.volume, 0.05);
-      for (const { voice } of bends) {
-        voice.set(nextPlan.options);
-        voice.volume.rampTo(nextPlan.volume, 0.05);
-      }
-      if (vib && nextPlan.play.wobble) {
-        vib.frequency.rampTo(nextPlan.play.wobble.rate, 0.05);
-        vib.depth.rampTo(nextPlan.play.wobble.depth, 0.05);
-      }
-      plan = nextPlan;
-      return true;
-    },
-    dispose() {
-      s.releaseAll();
-      s.dispose();
-      for (const { voice } of bends) voice.dispose();
-      vib?.dispose();
-    },
-  };
 }
 
 const SYNTH_WAVES: WaveId[] = ['sine', 'triangle', 'square', 'sawtooth', 'bell', 'custom'];
@@ -157,7 +89,6 @@ export const lead: NoteInstrument = defineInstrument<NoteInstrument>({
     'Chip': { wave: 'square', attack: 0, hold: 0.86, release: 0.04, width: 0, octave: 0.75, bright: 0.78, gate: 0.37, echo: 0 },
   },
   presetTags: { Supersaw: 'EDM', Retro: 'Synthwave', Chip: '8-bit adventure' },
-  build: (T, p, out): Voice => synthBuilder(lead, T, p, out, 0),
 });
 
 export const pad: NoteInstrument = defineInstrument<NoteInstrument>({
@@ -168,5 +99,4 @@ export const pad: NoteInstrument = defineInstrument<NoteInstrument>({
     'Organ': { wave: 'sine', attack: 0.25, hold: 1, release: 0.4, width: 0.3, bright: 0.7, echo: 0.3 },
     'Stab': { wave: 'square', attack: 0, hold: 0.05, release: 0.3, width: 0.4, bright: 0.7, echo: 0.45 },
   },
-  build: (T, p, out): Voice => synthBuilder(pad, T, p, out, -3),
 });

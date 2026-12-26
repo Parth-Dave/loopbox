@@ -1,4 +1,4 @@
-/* When a phone shows the gesture pictures under the song: a short song, until hidden. */
+/* When a phone shows the gesture pictures under the song (docs/redesign/10, D6): a short song, until hidden. */
 import type { Song } from '../../core/song/types';
 
 /** Blocks in the song, the measure of "short". */

@@ -1,4 +1,5 @@
-/* Starting an instrument on a sound, and choosing which drum rows a kit shows. Each runs at phone size with touch
+/* Starting an instrument on a sound, and choosing which drum rows a kit shows
+   (docs/redesign/12, renders 1 to 4; DEC-025). Each runs at phone size with touch
    and at desktop size with a mouse. */
 const { test, expect } = require('@playwright/test');
 const { steady, isPhone, openApp, block, press, hold, toast, panel, openInstrument, needsSound } = require('./helpers');

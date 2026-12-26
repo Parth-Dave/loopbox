@@ -1,4 +1,4 @@
-/* The Studio's keys in a lesson. The page that is showing
+/* The Studio's keys in a lesson (docs/redesign/18, "Keys in lessons"). The page that is showing
    registers what Space, Ctrl+Z and the grid keys do; LearnPage listens and calls them. */
 import type { GridKey } from '../kit/grid-keys';
 

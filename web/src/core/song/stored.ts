@@ -1,4 +1,5 @@
-/* The small stored form of a song. Browser storage keeps one record for the song's
+/* The small stored form of a song (docs/redesign/07, "Only what differs is
+   written"; rule R11). Browser storage keeps one record for the song's
    settings and one per instrument; an edit rewrites one instrument, so that
    record is kept small:
 

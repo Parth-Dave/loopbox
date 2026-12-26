@@ -19,7 +19,7 @@ export const MOUSE_DRAG_PX = 6;
 /** How long the pointer rests on a control before its hint shows (desktop only). */
 export const TIP_DELAY_MS = 550;
 
-/** The four times of the motion set. Same values as --t-* in tokens.css. */
+/** The four times of the motion set (docs/redesign/10, E1). Same values as --t-* in tokens.css. */
 export const T = {
   /** A button drops onto its ledge, a step turns on. */
   press: 80,

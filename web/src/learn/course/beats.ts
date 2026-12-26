@@ -1,4 +1,4 @@
-/* New lessons for making beats and tracks: rhythm, arrangement, one sound lesson
+/* New lessons for making beats and tracks (docs/redesign/20): rhythm, arrangement, one sound lesson
    and one bass lesson. Several open by taking a style starter apart. */
 import { blockAt, clearBlock, setSound, setSwing, trackById, useChords } from '../../core/song/actions';
 import { addEffect, effectsOn } from '../../core/song/effects';
@@ -843,3 +843,4 @@ const firstTrack: Lesson = {
 };
 
 export const BEATS: Lesson[] = [accents, offBeat, swing, fills, grooves, copyBeat, bassLines, introOutro, buildDropLesson, partsInOut, styleSounds, firstTrack];
+

@@ -1,5 +1,5 @@
 <!--
-  Share: the song's name, then a link (the song is in
+  Share (docs/redesign/07, "Share panel"; FLOW-28): the song's name, then a link (the song is in
   the link itself; nothing is uploaded), a code for places that break links, and a song file.
   Past 2,000 characters a line says the link is long; past 8,000 "Save as file" leads.
 -->
@@ -14,7 +14,7 @@
   import { cmd } from '../../state/commands';
   import { songStore } from '../../state/song.svelte';
 
-  /** Past this, some apps may cut the link. Past VERY, a file is the safe way. Both are provisional. */
+  /** Past this, some apps may cut the link. Past VERY, a file is the safe way. Both are provisional (docs/redesign/07). */
   const LONG = 2000;
   const VERY = 8000;
 

@@ -5,7 +5,7 @@
    Places: the whole song, a run of the song's bars (every instrument), all of an
    instrument or a run of its bars, a block, a bar of a block, a step.
    Different effects stack. When the same effect is set at more than one place, the
-   smaller place is heard:
+   smaller place is heard (docs/redesign/14, E2):
      - on the song's bars, the shorter run wins; on the same bars, the one on one
        instrument wins over the one on every instrument;
      - an effect on a block's notes (block, bar of a block, step) wins over all of those,
@@ -57,6 +57,8 @@ export function effectFits(song: Song, target: FxTarget, type: string): boolean 
 const plain = (u: EffectUse): EffectUse => {
   const out: EffectUse = { id: u.id, type: u.type, amount: u.amount };
   if (u.extra !== undefined) out.extra = u.extra;
+  if (u.move) out.move = u.move;
+  if (u.speed !== undefined) out.speed = u.speed;
   return out;
 };
 
@@ -294,7 +296,7 @@ function writeRuns(song: Song, scope: string | null, items: { use: EffectUse; ru
   return mapTrack(song, scope, (t) => setList(t, 'fx', [...all, ...runs]));
 }
 
-const sameSettings = (a: EffectUse, b: EffectUse): boolean => a.amount === b.amount && a.extra === b.extra;
+const sameSettings = (a: EffectUse, b: EffectUse): boolean => a.amount === b.amount && a.extra === b.extra && a.move === b.move && a.speed === b.speed;
 
 /**
  * Puts an effect on a run of the song's bars (14, E3): an effect of the same kind on the same
@@ -359,17 +361,23 @@ export function addEffect(song: Song, target: FxTarget, type: string, id: string
 }
 
 /** Changes an effect's amount or its extra control. */
-export function setEffect(song: Song, id: string, change: { amount?: number; extra?: number }): Song {
+export function setEffect(song: Song, id: string, change: { amount?: number; extra?: number; move?: import('./types').MoveId | null; speed?: number }): Song {
   const at = findEffect(song, id);
   if (!at) return song;
   const clamp = (v: number): number => milli(Math.max(0, Math.min(1, v)));
   const amount = change.amount === undefined ? at.use.amount : clamp(change.amount);
   const extra = change.extra === undefined ? at.use.extra : clamp(change.extra);
-  if (amount === at.use.amount && extra === at.use.extra) return song;
-  return place(song, at.target, { ...at.use, amount, ...(extra === undefined ? {} : { extra }) });
+  const move = change.move === undefined ? at.use.move : change.move ?? undefined;
+  const speed = !move ? undefined : change.speed === undefined ? at.use.speed : clamp(change.speed);
+  if (amount === at.use.amount && extra === at.use.extra && move === at.use.move && speed === at.use.speed) return song;
+  const updated = { ...at.use, amount, extra, move, speed };
+  if (extra === undefined) delete updated.extra;
+  if (!move) delete updated.move;
+  if (speed === undefined) delete updated.speed;
+  return place(song, at.target, updated);
 }
 
-/** The same effect in the same place, as another kind: Loud to Soft in the louder and softer lane. */
+/** The same effect in the same place, as another kind: Loud to Soft in the louder and softer lane (docs/redesign/10, B5). */
 export function retypeEffect(song: Song, id: string, type: string): Song {
   const at = findEffect(song, id);
   if (!at || at.use.type === type || !effectFits(song, at.target, type)) return song;

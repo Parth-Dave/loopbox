@@ -51,7 +51,7 @@ flowchart TD
 ```
 
 - [core](../web/src/core) owns the song, patterns, theory, edits, playback rules and serialization. The caller supplies storage and the audio library. You can test edits without mounting a component.
-- [platform](../web/src/platform) connects those interfaces to IndexedDB, file handling and Tone.js. [kit](../web/src/kit) supplies generic components and input behavior.
+- [platform](../web/src/platform) connects those interfaces to IndexedDB, file handling and the Strudel sound engine (`platform/strudel`). [kit](../web/src/kit) supplies generic components and input behavior.
 - [state](../web/src/state) mirrors a Studio session into Svelte. [workspaces](../web/src/workspaces) contains the timeline, note editor, sound controls, effects, mixer and library. [shell](../web/src/shell) decides where those workspaces appear.
 - [learn](../web/src/learn) uses the musical model, kit and platform directly. Its own session lets you change a lesson without editing the open Studio song. [home](../web/src/home) can read both Studio state and Learn progress.
 
@@ -60,7 +60,7 @@ flowchart TD
 | Example | Change | Check |
 | --- | --- | --- |
 | A dragged note ends early | [NotesEditor](../web/src/workspaces/song/NotesEditor.svelte) for the gesture, [notes.ts](../web/src/core/notes.ts) for the musical result | [Note and style tests](../tests/unit/notes-styles.test.ts) |
-| A hit plays on the wrong beat | [Sequencer](../web/src/core/audio/sequencer.ts) for event timing, [Player](../web/src/core/audio/player.ts) for scheduling | [Playback tests](../tests/unit/playback.test.ts) |
+| A hit plays on the wrong beat | [Schedule](../web/src/platform/strudel/schedule.ts) and the Strudel [engine](../web/src/platform/strudel/engine.ts) for pattern timing and audio scheduling | [Playback tests](../tests/unit/playback.test.ts) |
 | A lesson accepts the wrong rhythm | [Rhythm questions](../web/src/learn/course/ask-rhythm.ts) and [the comparison logic](../web/src/learn/diff.ts) | [Learn flows](../tests/flows/learn.spec.js) |
 | An older shared song opens differently | [Numeric IDs](../web/src/core/song/ids.ts), [share codec](../web/src/core/song/share.ts) and [reader](../web/src/core/song/read.ts) | [Share fixtures](../tests/unit/fixtures/share-strings.json) and [share tests](../tests/unit/share.test.ts) |
 

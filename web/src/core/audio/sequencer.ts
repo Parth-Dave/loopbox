@@ -2,7 +2,7 @@
    else calls advance() once per step (the live player, a test, or later the
    offline renderer for downloads), so the rules can be tested exactly.
 
-   Rules:
+   Rules (docs/redesign/02-song-model.md):
    - time moves step by step through the bars and wraps to bar 1 after the last
    - muting or unmuting a block takes effect at the next bar line
    - note edits are heard on the next step

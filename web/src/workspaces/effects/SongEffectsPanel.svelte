@@ -1,5 +1,6 @@
 <!--
-  "Song effects" as a panel, opened from the song pill in the grid's corner. The same list as in Mix.
+  "Song effects" as a panel, opened from the song pill in the grid's corner
+  (docs/redesign/effect-marks-board.html). The same list as in Mix.
 -->
 <script lang="ts">
   import { songStore } from '../../state/song.svelte';

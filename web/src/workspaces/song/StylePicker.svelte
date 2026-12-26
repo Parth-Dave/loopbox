@@ -59,10 +59,10 @@
     playing = style.id;
     const wanted = request;
     try {
-      const { tone } = await import('../../platform/tone');
+      const { engine } = await import('../../platform/strudel/engine');
       if (wanted !== request) return;
       const song = songs.find((entry) => entry.style.id === style.id)!.song;
-      session = createSession({ song, tone });
+      session = createSession({ song, engine });
       const s = session;
       const section = song.sections![style.preview]!;
       const from = style.id === 'edm' ? Math.max(0, section.start - 2) : section.start;

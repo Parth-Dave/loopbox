@@ -30,7 +30,7 @@ export interface PatternShape {
 }
 export interface IdeaOptions extends PatternShape {
   rng?: Rng;
-  /** Drums: the rows the instrument shows. Default: the classic five. Other rows get no hits. */
+  /** Drums: the rows the instrument shows (docs/redesign/12). Default: the classic five. Other rows get no hits. */
   rows?: readonly string[];
   feel?: IdeaFeel;
 }
@@ -103,7 +103,7 @@ export function emptyPattern(def: InstrumentDef, steps: number = DEFAULT_STEPS_P
   return g;
 }
 
-/* ---------- drum rows beyond the classic five ---------- */
+/* ---------- drum rows beyond the classic five (docs/redesign/12) ---------- */
 
 const TOMS = ['tomhi', 'tommid', 'tomlo'] as const;
 /** When a row is hidden, the shown row that takes its part: the time is kept by ride or shaker without hats,

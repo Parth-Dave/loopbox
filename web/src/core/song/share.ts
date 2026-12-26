@@ -1,4 +1,4 @@
-/* The share string.
+/* The share string (docs/redesign/07, "Share string"; DEC-019).
 
    loopbox.party/#s=<letter><base64url>. The string rebuilds the whole song
    with no server, and is the same in every browser: it is built from whole
@@ -20,6 +20,7 @@ import { DEFAULT_PROG, SONG_FIELDS } from './fields';
 import { idOf, numberOf } from './ids';
 import { defaultGrid, fitProgression, meterOf } from './meter';
 import { readSong, type Notice, type ReadResult, type Refusal, type StoredPattern } from './read';
+import { MOVES } from './types';
 import type { BlockEffect, EffectUse, Song, Track } from './types';
 
 /** The format letter. A later format takes the next letter; every reader keeps reading this one. */
@@ -341,8 +342,10 @@ function effectRec(f: EffectUse & { span?: { from: number; to: number }; bar?: n
     r.num(5, f.span.to - f.span.from);
   }
   if (f.bar) r.num(6, f.bar);
-  // A run of the song's bars: how many bars. An instrument's run starting at bar 1 has no field 6.
+  // A run of the song's bars: how many bars (docs/redesign/14). An instrument's run starting at bar 1 has no field 6.
   if (f.to !== undefined) r.num(7, f.to - (f.bar ?? 0));
+  if (f.move) r.num(8, MOVES.indexOf(f.move));
+  if (f.speed !== undefined) r.num(9, Math.round(f.speed * 1000));
   return r;
 }
 
@@ -382,6 +385,8 @@ function soundRec(t: Track, d: InstrumentDef): Rec {
     r.packed(7, s.partials.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 1000)));
   }
   if (t.from !== undefined && t.from !== baseName) r.text(8, t.from);
+  if (s.sample) r.text(9, s.sample);
+  if (s.sample) r.text(9, s.sample);
   return r;
 }
 
@@ -453,13 +458,13 @@ export function writeShare(song: Song): string {
       const pi = blockPat.get(b)!;
       const n = used.has(pi) ? pi + 1 : 0;
       used.add(pi);
-      const plain = b.on && !b.fx?.length;
+      const plain = b.on && !b.fx?.length && b.code === undefined;
       if (plain) {
         let count = 1;
         while (true) {
           const next = blocks[i + count];
           const last = blocks[i + count - 1]!;
-          if (!next || !next.on || next.fx?.length || next.start !== last.start + last.bars || blockPat.get(next) !== pi) break;
+          if (!next || !next.on || next.code !== undefined || next.fx?.length || next.start !== last.start + last.bars || blockPat.get(next) !== pi) break;
           count++;
         }
         if (count >= 2) {
@@ -472,6 +477,7 @@ export function writeShare(song: Song): string {
         const x = new Rec();
         if (!b.on) x.num(1, 1);
         effectsInto(x, 2, b.fx);
+        if (b.code !== undefined) x.text(3, b.code);
         o.blob(x.out.bytes);
       }
       const last = blocks[i]!;
@@ -608,6 +614,8 @@ function readEffect(ctx: Ctx, b: In): Obj {
     else if (f.no === 5) len = f.v;
     else if (f.no === 6) out.bar = f.v;
     else if (f.no === 7) bars = f.v;
+    else if (f.no === 8 && MOVES[f.v]) out.move = MOVES[f.v];
+    else if (f.no === 9) out.speed = f.v / 1000;
     else ctx.newer();
   }
   out.amount ??= 0;
@@ -652,6 +660,9 @@ function readSound(ctx: Ctx, type: string, d: InstrumentDef | undefined, b: In):
           else ctx.newer();
         }
       });
+    } else if (f.no === 9 && f.b) {
+      const sample = fromUtf8(f.b.rest());
+      later.push(() => { sound.sample = sample; });
     } else if (f.no === 5 && f.b) {
       const list = packedOf(f.b);
       later.push(() => {
@@ -698,10 +709,12 @@ function readBlocks(ctx: Ctx, d: InstrumentDef, b: In): { pats: StoredPattern[];
     }
     const count = type === 1 ? b.u() + 2 : 1;
     let on = true;
+    let code: string | undefined;
     const fx: Obj[] = [];
     if (type === 2) {
       for (const f of fieldsOf(b.blob())) {
         if (f.no === 1 && f.v !== undefined) on = f.v !== 1;
+        else if (f.no === 3 && f.b) code = fromUtf8(f.b.rest());
         else if (f.no === 2) effectList(ctx, fx, f, `${d.label}, bar ${cursor + 1}`);
         else ctx.newer();
       }
@@ -726,6 +739,7 @@ function readBlocks(ctx: Ctx, d: InstrumentDef, b: In): { pats: StoredPattern[];
       const e: Obj = { p: li, start: cursor, bars: p.bars };
       if (p.grid !== undefined) e.grid = p.grid;
       if (!on) e.on = false;
+      if (code !== undefined) e.code = code;
       if (fx.length) e.fx = fx;
       blocks.push(e);
       cursor += p.bars;

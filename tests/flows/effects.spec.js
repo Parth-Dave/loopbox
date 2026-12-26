@@ -1,4 +1,4 @@
-/* effects copied to "the same bar on every instrument" cover that bar, and the notes
+/* TASK-015: effects copied to "the same bar on every instrument" cover that bar, and the notes
    editor stays on the bar being worked on. A 12-bar song with blocks of different lengths and grids. */
 const { test, expect } = require('@playwright/test');
 const { isPhone, openApp, press, hold, panel, steady, toast } = require('./helpers');

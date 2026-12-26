@@ -2,7 +2,7 @@
   Kit segmented control: a few choices in one outlined row, one of them chosen.
   Used for the Song / Sounds / Mix tabs on desktop and for small choices everywhere.
   With `grid`, the choices sit in rows of three, each with an optional small
-  second line (`sub`), like the "Plays on" ladder of an effect.
+  second line (`sub`), like the "Plays on" ladder of an effect (docs/redesign/effects-board.html).
 -->
 <script lang="ts" generics="T extends string | number">
   interface Option {

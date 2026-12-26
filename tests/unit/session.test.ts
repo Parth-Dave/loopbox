@@ -1,4 +1,4 @@
-/* The session: one open song with undo and saving. Sound is not tested here (no audio in unit tests). */
+/* The session (docs/redesign/08, "Session"): one open song with undo and saving. Sound is not tested here (no audio in unit tests). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSession } from '../../web/src/core/session';
 import { addBar, defaultSong, setTempo, toggleBlock } from '../../web/src/core/song/actions';

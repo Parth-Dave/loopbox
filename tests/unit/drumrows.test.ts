@@ -1,4 +1,4 @@
-/* Drum rows and starting an instrument on a sound. */
+/* Drum rows and starting an instrument on a sound (docs/redesign/12, DEC-025). */
 import { describe, expect, it } from 'vitest';
 import { Sequencer } from '../../web/src/core/audio/sequencer';
 import { extraPlan } from '../../web/src/core/audio/instruments/drums';

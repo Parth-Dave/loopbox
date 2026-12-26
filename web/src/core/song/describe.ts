@@ -1,5 +1,5 @@
 /* What a change did, read by comparing the song before and after. Used for the
-   undo list's words and for the places that pulse after Undo.
+   undo list's words and for the places that pulse after Undo (docs/redesign/10, D2).
    Songs are never changed in place, so an unchanged part is the same object in
    both, and comparing by identity finds every changed part cheaply. */
 import { KEYS, SCALES } from '../theory';
@@ -66,6 +66,7 @@ function blockWords(name: string, old: Track, now: Track): string {
     const a = added[0]!;
     const g = gone[0]!;
     if (a.on !== g.on) return `${where} ${a.on ? 'unmuted' : 'muted'}`;
+    if (a.code !== g.code) return `${where} ${a.code === undefined ? 'back to steps' : g.code === undefined ? 'as code' : 'code'}`;
     if (a.pattern !== g.pattern) return `${where} notes`;
     if (a.fx !== g.fx) return `${where} effects`;
     return `${where} changed`;

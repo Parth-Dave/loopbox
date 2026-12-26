@@ -1,4 +1,4 @@
-/* The shape of the Learn course: areas of music → lessons → pages, with
+/* The shape of the Learn course (docs/redesign/15, 20): areas of music → lessons → pages, with
    routes through them.
    Lessons are data. Every interactive part they show is a Studio part (`Part`), on the lesson's own
    small song, changed with the same core song functions the Studio's commands call. */

@@ -1,4 +1,4 @@
-/* Screen state that is not part of the song: Blocks or Mix, what is picked and
+/* Screen state that is not part of the song: Timeline or Code, Blocks or Mix, what is picked and
    what the side panel shows, the "what is this?" mode, day or night paper, and how far the
    first-run hints have got. Only the hints and the paper are remembered between visits. */
 
@@ -7,7 +7,7 @@ const KEY = 'loopbox.ui';
 /** Number of first-run hints. coach === COACH_STEPS means they are all done. */
 export const COACH_STEPS = 3;
 
-/** The song rows show blocks, or one fader per instrument. */
+/** The song rows show blocks, or one fader per instrument (docs/redesign/10, A2). */
 export type View = 'blocks' | 'mix';
 
 /** The parts of an instrument's panel (A1). */
@@ -16,7 +16,7 @@ export type Part = 'sound' | 'volume' | 'effects';
 /** What the desktop side panel shows (A5): the song, one instrument, or the picked block. */
 export type Focus = { kind: 'song' } | { kind: 'track'; trackId: string; part: Part } | { kind: 'block' } | { kind: 'many' };
 export type Zoom = 'far' | 'normal' | 'close';
-/** Desktop: an effect, or "Add an effect", shown in the side panel in place of the notes.
+/** Desktop: an effect, or "Add an effect", shown in the side panel in place of the notes (docs/redesign/13, rule 7).
     `step` is the step in view, `bar` the bar of the block in view. */
 export type SideFx =
   | { kind: 'effect'; id: string; step: number; bar: number }
@@ -28,7 +28,7 @@ export interface FxPreview {
   to: number;
 }
 /** An effect's run of bars while one of its ends is dragged, or the bars "Take off some bars…" would
-    leave out. Bars from the song's start; `to` is not included. */
+    leave out (docs/redesign/14). Bars from the song's start; `to` is not included. */
 export interface FxBars {
   id: string;
   from: number;
@@ -82,6 +82,11 @@ const PAPER = { light: '#EEECE6', dark: '#1D2135' };
 class UI {
   /** Blocks or Mix. */
   view = $state<View>('blocks');
+  /** Timeline or Code: the song written as Strudel (strudel-groovebox-board, section 3). On a phone the code
+      takes the place of the rows; on desktop it is what the side panel starts from, in place of the song. */
+  code = $state(false);
+  /** Desktop, in the Code view: something opened from the code or the timeline shows in the side panel, over the code. */
+  overCode = $state(false);
   /** The slot (instrument and bar) the action buttons and the notes editor work on. */
   selected = $state<Selection | null>(null);
   /** An instrument whose panel is showing (pressed by its name). Null: the side panel follows the pick. */
@@ -165,6 +170,22 @@ class UI {
     return this.selected ? { kind: 'block' } : { kind: 'song' };
   }
 
+  /** The side panel shows the code itself: nothing is open over it. */
+  get codeShown(): boolean {
+    return this.code && !this.overCode && !this.sideFx && !this.many.length;
+  }
+
+  setCode(on: boolean): void {
+    this.code = on;
+    this.backToCode();
+  }
+  /** Desktop: close what is open over the code. What was picked stays picked, and its code stays marked. */
+  backToCode(): void {
+    this.overCode = false;
+    this.sideFx = null;
+    this.clearPicks();
+  }
+
   select(trackId: string, bar: number): void {
     this.track = null;
     if (this.many.length && !this.picking) this.many = [];
@@ -219,6 +240,7 @@ class UI {
   /** Show an instrument's panel at one of its parts. */
   showTrack(trackId: string, part: Part = 'sound'): void {
     this.sideFx = null;
+    this.overCode = true;
     this.track = { trackId, part };
   }
 

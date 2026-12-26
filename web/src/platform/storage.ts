@@ -42,7 +42,7 @@ export function openSongStore(): KV {
 let askedToKeep = false;
 
 /** Asks the browser once not to clear this site's storage under pressure. Where the browser
-    decides by itself there is no prompt; the answer is not shown. */
+    decides by itself there is no prompt; the answer is not shown (docs/redesign/07). */
 export function keepStorage(): void {
   if (askedToKeep) return;
   askedToKeep = true;

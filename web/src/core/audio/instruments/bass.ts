@@ -1,9 +1,8 @@
 /* Bass: one note at a time. Ported from the classic app's js/instruments.js; every number that
    used to be fixed is now a setting whose default gives that number. */
-import { hz } from '../../theory';
 import { expo, lerp, settingOf, unexpo } from './params';
 import { defineInstrument } from './registry';
-import { customTrim, curveOptions, gateOf, oscillatorOptions, playShape, startWobble, SYNTH_SECTIONS, wobbler, type PlayShape } from './shaping';
+import { customTrim, curveOptions, oscillatorOptions, playShape, SYNTH_SECTIONS, type PlayShape } from './shaping';
 import type { NoteInstrument, SoundSettings } from './types';
 
 export interface BassPlan {
@@ -85,64 +84,4 @@ export const bass = defineInstrument<NoteInstrument>({
     'Squelch': { wave: 'sawtooth', wah: 0.85, edge: 0.86, hold: 0.45, release: 0.18, bright: 0.78, glide: 0.64, echo: 0.08 },
   },
   presetTags: { Deep: 'House', Chip: '8-bit adventure', '808': 'Trap', Pulse: 'Synthwave', Squelch: 'Techno' },
-  build(T, p, out) {
-    let plan = bassPlan(p);
-    const { input, vib } = wobbler(T, plan.play, out);
-    const s = new T.MonoSynth(plan.options).connect(input);
-    s.volume.value = plan.volume;
-    let pending: number | null = null;
-    let preview = 0;
-    return {
-      play(what, t, gate, velocity, articulation) {
-        if (typeof what === 'string' || !what.length) return;
-        preview++;
-        const pitch = hz(what[0]! + plan.play.shift);
-        const held = T.Time(gateOf(T, gate ?? '16n', plan.play, articulation?.exact)).toSeconds();
-        const slide = articulation?.slide && pending !== null;
-        if (!slide) {
-          startWobble(vib, plan.play, t);
-          s.triggerAttack(pitch, t, velocity);
-        } else s.setNote(pitch, t);
-        if (articulation?.dive) s.frequency.exponentialRampToValueAtTime(pitch * 2 ** (-articulation.dive / 12), t + Math.max(0.01, held * 0.9));
-        if (articulation?.tie) pending = t + held + Math.min(0.13, 60 / T.getTransport().bpm.value / 4);
-        else {
-          pending = null;
-          s.triggerRelease(t + held);
-        }
-      },
-      hold(what, time) {
-        const key = ++preview;
-        pending = null;
-        startWobble(vib, plan.play, time);
-        s.triggerAttack(hz(what[0]! + plan.play.shift), time);
-        return (up) => { if (key === preview) s.triggerRelease(up); };
-      },
-      settle(time) {
-        if (pending === null || time < pending) return;
-        s.triggerRelease(time);
-        pending = null;
-      },
-      stopHeld(time) {
-        if (pending !== null) s.triggerRelease(time);
-        pending = null;
-      },
-      update(next) {
-        const nextPlan = bassPlan(next);
-        if (!nextPlan.play.wobble !== !plan.play.wobble) return false;
-        // Glide cannot be switched off with set(); give it a value of 0 instead.
-        s.set({ portamento: 0, ...nextPlan.options });
-        s.volume.rampTo(nextPlan.volume, 0.05);
-        if (vib && nextPlan.play.wobble) {
-          vib.frequency.rampTo(nextPlan.play.wobble.rate, 0.05);
-          vib.depth.rampTo(nextPlan.play.wobble.depth, 0.05);
-        }
-        plan = nextPlan;
-        return true;
-      },
-      dispose() {
-        s.dispose();
-        vib?.dispose();
-      },
-    };
-  },
 });

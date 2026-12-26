@@ -1,4 +1,4 @@
-/* The map of every lesson: each lesson's id, area, title and line, without its
+/* The map of every lesson (docs/redesign/20): each lesson's id, area, title and line, without its
    pages, in the order the map shows them, plus the routes through it. The Learn screen, the home
    page and the progress record read this; the lessons themselves take their names from here. */
 import type { LessonInfo, Route, RouteId } from './types';

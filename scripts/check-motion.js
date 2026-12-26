@@ -1,4 +1,4 @@
-// Every time and curve on screen comes from the motion set:
+// Every time and curve on screen comes from the motion set (docs/redesign/10, E1):
 // --t-* and --ease-* in web/src/kit/tokens.css, or T and EASE in web/src/kit/motion.ts.
 // This fails when a screen writes its own.
 const { readdirSync, readFileSync, statSync } = require('node:fs');

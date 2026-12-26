@@ -1,20 +1,19 @@
-/* A session: one open song that can be changed, undone and played. Studio and Learn
+/* A session: one open song that can be changed, undone and played
+   (docs/redesign/08, "Session"; DEC-020). Studio, Learn and later a game round
    each open one. Plain TypeScript: Svelte wrappers mirror it into screen state
    (state/song.svelte.ts, state/playback.svelte.ts), and Learn uses it directly.
 
-   Tone.js is passed in, never imported, so the engine stays free of the
-   browser. A session without `tone` has no sound; a session without `save`
+   Strudel is passed in, never imported, so the engine stays free of the
+   browser. A session without `engine` has no sound; a session without `save`
    writes nothing (a lesson, a game round, a song someone shared). */
-import { Player } from './audio/player';
-import type { ToneLib } from './audio/instruments/types';
-import type { LoopRange, Position } from './audio/sequencer';
+import type { SoundEngine, SongPlayer, LoopRange, Position } from './play';
 import { createHistory, type History } from './song/history';
 import type { Song } from './song/types';
 
 export interface SessionOptions {
   song: Song;
   /** The audio library. Missing: no sound. */
-  tone?: ToneLib;
+  engine?: SoundEngine;
   /** Writes the song. Missing: nothing is saved. Called after `saveDelayMs` without a change, so a drag is one write,
       and at least every five `saveDelayMs` while changes keep coming. */
   save?: (song: Song) => unknown;
@@ -27,7 +26,7 @@ export type StepListener = (pos: Position, hits: string[], waiting: string[], re
 export class Session {
   private current: Song;
   private undoList: History<Song>;
-  private player: Player | null;
+  private player: SongPlayer | null;
   private save?: (song: Song) => unknown;
   private saveDelay: number;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -37,7 +36,7 @@ export class Session {
   private armed = false;
   private loop: LoopRange | null = null;
   private rate = 1;
-  /** While a song is rendered into a file, the live sound waits (Tone.js has one current context). */
+  /** While a song is rendered into a file, the live sound waits (Strudel has one current context). */
   private held = false;
   private changeFns = new Set<(song: Song) => void>();
   private stepFns = new Set<StepListener>();
@@ -49,13 +48,13 @@ export class Session {
     this.save = opts.save;
     this.saveDelay = opts.saveDelayMs ?? 400;
     this.player = null;
-    if (opts.tone) this.useSound(opts.tone);
+    if (opts.engine) this.useSound(opts.engine);
   }
 
-  /** Gives a session made without sound its audio library, once it is loaded (the Studio loads Tone.js after the home page). */
-  useSound(tone: ToneLib): void {
+  /** Gives a session made without sound its audio library, once it is loaded (the Studio loads Strudel after the home page). */
+  useSound(engine: SoundEngine): void {
     if (this.player) return;
-    this.player = new Player(tone, {
+    this.player = engine.open({
       getSong: () => this.current,
       onStep: (pos, hits, waiting, res) => { for (const fn of this.stepFns) fn(pos, hits, waiting, res); },
       onState: (playing) => { for (const fn of this.stateFns) fn(playing); },
@@ -66,6 +65,10 @@ export class Session {
 
   get song(): Song {
     return this.current;
+  }
+
+  marks() {
+    return this.player?.marks() ?? [];
   }
 
   get playing(): boolean {
@@ -194,7 +197,7 @@ export class Session {
 
   /** Blocks whose mute switch takes effect at the next bar line. */
   waiting(): string[] {
-    return this.player ? this.player.seq.waiting(this.current) : [];
+    return this.player ? this.player.waiting(this.current) : [];
   }
 
   /** Play one drum hit or note now, so an edit is heard when the song is stopped. The edit is a tap, so it may unlock sound. Resolves false when the browser blocked sound. */

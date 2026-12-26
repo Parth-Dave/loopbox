@@ -6,7 +6,7 @@
 
 Have a tune stuck in your head? Click a square for the first note. If the next note goes up, click a square higher up. Press play, move a note, and listen again.
 
-Loopbox is a browser music studio for beginners. You can start with an empty bar, take apart one of seven starter songs, or follow a lesson. The lessons use the same grid and sounds as Studio. They run in their own session so you can experiment without losing your song.
+Loopbox is a browser music studio for beginners, built on the [Strudel](https://codeberg.org/uzu/strudel) pattern engine with Loopbox's own sound pack (AGPL-3.0). You can start with an empty bar, take apart one of seven starter songs, or follow a lesson. The lessons use the same grid and sounds as Studio. They run in their own session so you can experiment without losing your song.
 
 - **Build a beat.** Place drum hits, record notes with number keys, and layer bass, chords and melody.
 - **Turn it into a song.** Copy a bar, change the ending and arrange sections. Try an effect on a single hit or a whole track.
@@ -46,3 +46,5 @@ This repository builds a standalone static app. The browser handles playback, ed
 ## License
 
 Loopbox is available under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). See [third-party notices](THIRD_PARTY.md) for the fonts and libraries.
+
+> **Note:** This public repository is the static browser build. The feedback, visit-metrics and account-free analytics endpoints on loopbox.party run on a separate Cloudflare Worker that is not part of this repository; in the static build Studio, Learn, My songs, share links, WAV download and the Strudel sound engine all run locally in the browser.

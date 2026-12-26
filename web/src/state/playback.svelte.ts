@@ -1,9 +1,10 @@
 /* What is playing right now, for the screen: the playhead, which blocks just
    sounded, which are waiting for the bar line. Mirrors the sound side of the
    Studio's session (core/session.ts) into Svelte state. */
-import type { LoopRange } from '../core/audio/sequencer';
+import type { LoopRange } from '../core/play';
 import { beatsOf, blockAt } from '../core/song/actions';
 import { messages } from '../kit/messages.svelte';
+import { countEvent } from '../platform/metrics';
 import { songStore } from './song.svelte';
 
 function same(a: string[], b: string[]): boolean {
@@ -98,6 +99,7 @@ class Playback {
     this.blocked = !ok;
     if (ok) {
       this.bar = this.loop ? this.loop.start : fromBar;
+      countEvent('play', { p: 'studio' });
     }
     return ok;
   }

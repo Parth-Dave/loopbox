@@ -1,4 +1,4 @@
-<!-- Today's round on the map: one copy-by-ear
+<!-- Today's round on the map (docs/redesign/20, section 6, board frame 1): one copy-by-ear
      question from a finished lesson. Answered today, it says so and waits for tomorrow. Before
      any lesson with a round is finished, it says which lesson opens it. -->
 <script lang="ts">

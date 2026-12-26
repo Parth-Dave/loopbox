@@ -1,4 +1,4 @@
-/* New melody and chord lessons: five notes that never clash, short and long
+/* New melody and chord lessons (docs/redesign/20): five notes that never clash, short and long
    notes, hooks, copying a tune by ear, and chord rhythm. The tunes everyone knows are public domain. */
 import { noteAt, toLane } from '../../core/notes';
 import type { NotePattern } from '../../core/patterns';
@@ -327,3 +327,4 @@ const chordRhythmLesson: Lesson = {
 };
 
 export const TUNES: Lesson[] = [fiveNotes, longNotes, hooks, copyTune, chordRhythmLesson];
+

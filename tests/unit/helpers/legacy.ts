@@ -1,4 +1,5 @@
-/* Loads four scripts from the classic app (kept in tests/unit/fixtures/classic-js) into a sandbox so tests can compare the ported TypeScript against the
+/* Loads four scripts from the classic app (kept in tests/unit/fixtures/classic-js; the app itself
+   was removed in DEC-023) into a sandbox so tests can compare the ported TypeScript against the
    original, result for result.
    Nothing here touches audio: the scripts only define data and functions. */
 import { readFileSync } from 'node:fs';

@@ -1,5 +1,5 @@
 <!--
-  Open a shared song: paste a link or a code, or pick a
+  Open a shared song (docs/redesign/07, "Link, code and file"): paste a link or a code, or pick a
   song file (a .loopbox file, or a text file holding a link or a code). It opens as a visitor song.
 -->
 <script lang="ts">

@@ -1,4 +1,4 @@
-<!-- The beats of the bar as small dots, the one being heard filled. `on` is -1 when stopped. -->
+<!-- The beats of the bar as small dots, the one being heard filled (docs/redesign/10, C4). `on` is -1 when stopped. -->
 <script lang="ts">
   let { count = 4, on = -1 }: { count?: number; on?: number } = $props();
 </script>

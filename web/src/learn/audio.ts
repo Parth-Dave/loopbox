@@ -1,7 +1,7 @@
 import { createSession, type Session } from '../core/session';
 import { defaultSong } from '../core/song/actions';
 import type { Song } from '../core/song/types';
-import { tone } from '../platform/tone';
+import { engine } from '../platform/strudel/engine';
 
 export interface LearnPlayback {
   playing: boolean;
@@ -14,9 +14,9 @@ export interface LearnPlayback {
   beats: number;
 }
 
-/** Learn playback: its own session with no saver, so it never touches the Studio's song. */
+/** Learn playback: its own session with no saver, so it never touches the Studio's song (DEC-012). */
 export class LearnAudio {
-  private session: Session = createSession({ song: defaultSong(), tone });
+  private session: Session = createSession({ song: defaultSong(), engine });
   playing = false;
   kind: 'reference' | 'attempt' | null = null;
   tag: string | null = null;

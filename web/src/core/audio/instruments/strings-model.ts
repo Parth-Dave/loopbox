@@ -1,5 +1,5 @@
 /* The string models behind Piano and Guitar (strings.ts), as pure signal math: every note is
-   calculated here into a buffer, with no recording, fetched sample or worklet.
+   calculated here into a buffer, with no recording, fetched sample or worklet (DEC-024).
    Keeping it apart from Tone.js lets tests measure its tuning and decay. */
 import { hz } from '../../theory';
 import { expo, lerp, settingOf } from './params';

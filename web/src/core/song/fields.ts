@@ -1,7 +1,8 @@
-/* The one description of what a song holds. The reader, the stored form and the share string all
+/* The one description of what a song holds (docs/redesign/07, "One table
+   describes the song"). The reader, the stored form and the share string all
    take their defaults, limits and field numbers from here.
 
-   Rules: a field is only ever added; its default is what the song
+   Rules (DEC-018): a field is only ever added; its default is what the song
    did before the field existed and never changes; a field number is never
    reused. */
 import { SCALES } from '../theory';
@@ -84,16 +85,17 @@ export const TRACK_NO = {
 
 export const TRACK_OTHER_KEYS = ['id', 'type', 'soundName', 'from', 'sound', 'blocks', 'fx', 'rows'] as const;
 
-export const BLOCK_KEYS = ['id', 'start', 'bars', 'on', 'grid', 'pattern', 'fx'] as const;
+export const BLOCK_KEYS = ['id', 'start', 'bars', 'on', 'grid', 'pattern', 'fx', 'code'] as const;
 
 export const EFFECT_FIELDS: readonly ScalarField[] = [
   { key: 'amount', no: 2, kind: 'milli', def: 0, min: 0, max: 1 },
   { key: 'extra', no: 3, kind: 'milli', def: 0, min: 0, max: 1, optional: true },
+  { key: 'speed', no: 9, kind: 'milli', def: 0, min: 0, max: 1, optional: true },
 ];
 
-export const EFFECT_NO = { type: 1, spanFrom: 4, spanLength: 5, bar: 6, to: 7 } as const;
+export const EFFECT_NO = { type: 1, spanFrom: 4, spanLength: 5, bar: 6, to: 7, move: 8, speed: 9 } as const;
 
-export const EFFECT_KEYS = ['id', 'type', 'amount', 'extra', 'span', 'bar', 'to'] as const;
+export const EFFECT_KEYS = ['id', 'type', 'amount', 'extra', 'span', 'bar', 'to', 'move', 'speed'] as const;
 
 /** Sound settings are 0 to 1 in thousandths; drawn harmonics are at most this many. */
 export const MAX_PARTIALS = 32;

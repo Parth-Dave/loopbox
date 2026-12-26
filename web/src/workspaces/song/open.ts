@@ -31,13 +31,15 @@ export function openNotes(trackId: string, bar: number, anchor?: Anchor): void {
   const slot = slotAt(songStore.song, trackId, bar);
   if (!slot?.block) return;
   ui.select(trackId, slot.bar);
+  // In the Code view the notes open over the code; a trail leads back to it.
+  ui.overCode = true;
   if (input.layout === 'desktop') {
-    void tick().then(() => document.querySelector<HTMLElement>('[data-inspector] [data-step-grid]')?.focus());
+    void tick().then(() => document.querySelector<HTMLElement>('[data-inspector] [data-step-grid], [data-inspector] [data-code-text]')?.focus());
     return;
   }
   // H5: a tablet shows the notes docked under the song, already open for the picked block.
-  if (input.tablet) {
-    void tick().then(() => document.querySelector<HTMLElement>('[data-docked-editor] [data-step-grid]')?.focus());
+  if (input.tablet && !ui.code) {
+    void tick().then(() => document.querySelector<HTMLElement>('[data-docked-editor] [data-step-grid], [data-docked-editor] [data-code-text]')?.focus());
     return;
   }
   playback.setLoop({ start: slot.block.start, bars: slot.block.bars });
@@ -59,6 +61,7 @@ export function openNotes(trackId: string, bar: number, anchor?: Anchor): void {
 export function openSong(): void {
   if (input.layout === 'desktop') {
     ui.showSong();
+    ui.overCode = true;
     return;
   }
   panels.open({ id: 'song', title: 'Song', component: SongPanel, props: { sheet: true }, size: 'tall', bare: true });
@@ -103,7 +106,7 @@ export function openChords(anchor: Anchor): void {
   panels.toggle({ id: 'chords', title: 'Chords', component: ChordsPanel, anchor, size: 'panel' });
 }
 
-/** Drum rows: one level deeper in the phone's notes sheet; a floating panel on desktop. */
+/** Drum rows (docs/redesign/12): one level deeper in the phone's notes sheet; a floating panel on desktop. */
 export function openDrumRows(trackId: string, anchor: Anchor): void {
   const spec = { id: 'drum-rows', title: 'Drum rows', component: DrumRows, props: { trackId }, anchor, size: 'panel' as const };
   if (panels.isOpen('notes')) panels.push(spec);

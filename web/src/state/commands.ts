@@ -1,6 +1,7 @@
 /* Everything a person can do to the song, as one list. The phone layout, the
    desktop layout and the keyboard shortcuts all call these, so a flow behaves
-   the same wherever it starts.
+   the same wherever it starts (see the flow matrix in
+   docs/redesign/04-screens-and-flows.md).
 
    Each song change, with its words and undo grouping, is a command in the
    engine (core/song/commands.ts). This list runs them through change() and
@@ -20,6 +21,7 @@ import type { Notice } from '../core/song/read';
 import type { Block, Song, Track } from '../core/song/types';
 import { rowNotes } from '../core/theory';
 import { messages } from '../kit/messages.svelte';
+import { countEvent } from '../platform/metrics';
 import { playback } from './playback.svelte';
 import { songStore } from './song.svelte';
 import { ui } from './ui.svelte';
@@ -106,6 +108,12 @@ function showBack(before: Song, text: string, undid: boolean): void {
 let lastAudition = 0;
 
 export const cmd = {
+  setCode(track: string, block: string, code: string, gesture: string): void {
+    change(commands.setCode, track, block, code, gesture);
+  },
+  toSteps(track: string, block: string): void {
+    change(commands.toSteps, track, block);
+  },
   step(track: string, block: string, row: string | number, step: number, on: boolean, length: number | undefined, gesture: string): boolean {
     const edited = change(commands.step, track, block, row, step, on, length, gesture);
     if (edited) songStore.nameStep(on ? 'Place notes' : 'Remove notes');
@@ -247,7 +255,7 @@ export const cmd = {
     change(commands.removeInstrument, trackId);
   },
 
-  /** Shows or takes away a drum row. An added drum plays once, so it is heard. */
+  /** Shows or takes away a drum row (docs/redesign/12). An added drum plays once, so it is heard. */
   setDrumRow(trackId: string, rowId: string, on: boolean): void {
     if (!change(commands.setDrumRow, trackId, rowId, on)) return;
     if (on && !playback.playing) playback.preview(trackId, rowId);
@@ -325,7 +333,7 @@ export const cmd = {
     return change(commands.addEffect, target, type, id) ? id : null;
   },
   /** An effect's amount or extra control. One knob turn is one undo step. */
-  setEffect(id: string, amounts: { amount?: number; extra?: number }, gesture = ''): void {
+  setEffect(id: string, amounts: { amount?: number; extra?: number; move?: import('../core/song/types').MoveId | null; speed?: number }, gesture = ''): void {
     change(commands.setEffect, id, amounts, gesture);
   },
   /** "Plays on": the same effect, somewhere else. */
@@ -339,7 +347,7 @@ export const cmd = {
     const at = findEffect(song, id);
     const stretch = songStretch(song, id);
     if (!at || !stretch) return [];
-    // An instrument's own effect needs no block to land on.
+    // An instrument's own effect needs no block to land on (docs/redesign/14).
     const own = at.target.level === 'track';
     const got = trackIds.filter((t) => {
       const track = trackById(song, t);
@@ -439,9 +447,10 @@ export const cmd = {
     void songStore.newSong(song).then(() => {
       messages.show(had ? `${said}. The last one is in My songs.` : said, { kind: 'info' });
     });
+    countEvent('song', { p: 'studio' });
   },
 
-  /* ---------- My songs ---------- */
+  /* ---------- My songs (docs/redesign/07) ---------- */
 
   /** Opens a song from My songs. */
   openSong(id: string): void {
@@ -482,6 +491,7 @@ export const cmd = {
   openShared(song: Song, notices: Notice[] = []): void {
     leaveSong();
     void songStore.visit(song, notices);
+    countEvent('song', { p: 'studio' });
   },
 
   /** Keeps the visitor song in My songs. */
@@ -511,7 +521,7 @@ function clearShareHash(): void {
   if (typeof location !== 'undefined' && location.hash.startsWith('#s=')) history.replaceState(history.state, '', location.pathname + location.search);
 }
 
-// The first edit of a visitor song keeps it.
+// The first edit of a visitor song keeps it (docs/redesign/07, "Opening a shared song", step 6).
 songStore.onKept = () => {
   clearShareHash();
   messages.show('Kept in My songs', { kind: 'info' });

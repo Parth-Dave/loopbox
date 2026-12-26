@@ -1,4 +1,4 @@
-/* The first lessons: most of Start here. */
+/* The first lessons: most of Start here (docs/redesign/15, 18, 20). */
 import { copyBlock, setKey, setProgression, setScale, setTempo } from '../../core/song/actions';
 import type { Pattern } from '../../core/patterns';
 import type { Song } from '../../core/song/types';
@@ -602,3 +602,4 @@ const firstSong: Lesson = {
 };
 
 export const FOUNDATIONS: Lesson[] = [drumKit, beatTempo, hitsRests, barsLoops, highLow, noteNames, scales, shortTune, chords, bassRoot, repeatChange, firstSong];
+

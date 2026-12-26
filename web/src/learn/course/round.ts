@@ -1,4 +1,4 @@
-/* Today's round: one copy-by-ear question a day, from a lesson the
+/* Today's round (docs/redesign/20, section 6): one copy-by-ear question a day, from a lesson the
    learner has finished. No streak, no count: missing a day changes nothing. */
 import { copyTuneOf } from './ask-pitch';
 import { copyBeatIn, copyHats, copyKick } from './ask-rhythm';

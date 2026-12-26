@@ -1,4 +1,4 @@
-/* Several blocks at once. */
+/* Several blocks at once (docs/redesign/10, C6). */
 import { describe, expect, it } from 'vitest';
 import { addBar, blockAt, clearBlock, defaultSong } from '../../web/src/core/song/actions';
 import { blocksAt, changeMany, copyOffset } from '../../web/src/core/song/many';

@@ -1,7 +1,7 @@
 <!--
   Phone layout, top to bottom: wordmark and the song chip, the bar line, the song, then
   by the thumb the picked block's buttons and Undo, Play and More. There are no tabs
- : the song, an instrument, a block and its notes each open as a
+  (docs/redesign/10, A4): the song, an instrument, a block and its notes each open as a
   sheet from the thing itself, and the sheets rise from behind the dock, so Undo, Play
   and More are always in reach and a message is never hidden.
 -->

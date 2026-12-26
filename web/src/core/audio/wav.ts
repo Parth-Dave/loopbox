@@ -1,4 +1,4 @@
-/* A 16-bit PCM WAV file from rendered audio.
+/* A 16-bit PCM WAV file from rendered audio (docs/redesign/05, phase 6; core/audio/render.ts).
    Plain code with no browser parts, so unit tests run it. */
 
 /** Bytes a WAV of this length takes. */

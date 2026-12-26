@@ -31,3 +31,5 @@ coverage/
 *.zip
 *.wav
 *.mp4
+!web/static/voices/*.wav
+.audio-analysis/

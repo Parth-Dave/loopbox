@@ -1,7 +1,7 @@
 <!--
   One instrument's loudness, mute and solo, with a live meter. The same controls
   sit in the instrument panel's Volume part, in the Mix view of the song rows, in
-  the desktop row headers and in the mixer drawer.
+  the desktop row headers and in the mixer drawer (docs/redesign/10, A1, A2, A6, A7).
     size  row: one line (Mix view)  mini: small, under a row name  panel: roomy  strip: a mixer strip
 -->
 <script lang="ts">

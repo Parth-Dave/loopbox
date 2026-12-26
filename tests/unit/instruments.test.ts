@@ -5,7 +5,7 @@ import { kitPlan } from '../../web/src/core/audio/instruments/drums';
 import { countOf, cycle, levelsOf, partialsFor, ruleLevels, ruleOf, ruleSettings, WAVE_RULES } from '../../web/src/core/audio/instruments/harmonics';
 import { settingOf } from '../../web/src/core/audio/instruments/params';
 import { synthPlan } from '../../web/src/core/audio/instruments/synth';
-import { filterShape } from '../../web/src/core/audio/engine';
+import { filterShape } from '../../web/src/core/audio/instruments/shaping';
 import { loadLegacy, plain } from './helpers/legacy';
 
 const legacy = loadLegacy();

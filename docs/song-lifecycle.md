@@ -26,9 +26,9 @@ This is why edits return a new song. In-place mutation could change both copies 
 
 [Sequencer.advance](../web/src/core/audio/sequencer.ts) decides which musical events belong at each clock step. For grids of 12 and 16 steps per bar the common resolution is 48, so both rhythms line up. A note edit can take effect on the next step. A block mute waits for a bar boundary.
 
-[Player](../web/src/core/audio/player.ts) schedules the events through [the audio engine](../web/src/core/audio/engine.ts). [Instruments](../web/src/core/audio/instruments/index.ts) register the available voices. [Effects](../web/src/core/audio/effects) process those voices. [Playback state](../web/src/state/playback.svelte.ts) connects the transport and visible playhead to the session.
+The Strudel engine (`platform/strudel/engine.ts` and `schedule.ts`) schedules pattern onsets through `StrudelAudio` and the Loopbox pack. [Instruments](../web/src/core/audio/instruments/index.ts) register the available voices. [Effects](../web/src/core/audio/effects) process those voices. [Playback state](../web/src/state/playback.svelte.ts) connects the transport and visible playhead to the session.
 
-For a WAV, [renderWav](../web/src/core/audio/render.ts) creates an offline stereo context, uses the player for the selected range and passes both channels to [encodeWav](../web/src/core/audio/wav.ts). The export includes the last selected bar and leaves time for decays. The renderer restores the live context in a `finally` block. A WAV is a recording. Use a file or a share link when someone should be able to edit the notes.
+For a WAV, `engine.render` (`platform/strudel/engine.ts`) renders the selected bars plus echo/room tails into a stereo `OfflineAudioContext` at 44.1 kHz and encodes both channels with `encodeWav` (`core/audio/wav.ts`). The live sound is held with `Session.holdSound` while it renders. A WAV is a recording. Use a file or a share link when someone should be able to edit the notes.
 
 ## 4. Save, share and reopen
 

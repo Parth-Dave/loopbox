@@ -141,7 +141,7 @@ function runWithoutBar<T extends { bar: number; to?: number }>(f: T, bar: number
   return to - 1 > f.bar ? { ...f, to: to - 1 } : null;
 }
 
-/** One bar long: no `to`. */
+/** One bar long: no `to` (docs/redesign/14). */
 const tidyBar = (f: BarEffect): BarEffect => {
   if (f.to !== f.bar + 1) return f;
   const { to: _to, ...rest } = f;

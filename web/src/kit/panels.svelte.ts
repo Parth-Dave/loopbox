@@ -1,5 +1,5 @@
 /* The one manager for every floating panel (popover, menu, sheet).
-   Rules it guarantees:
+   Rules it guarantees (docs/redesign/03-ui-kit.md):
    - only one panel is open; opening another closes the first
    - a press outside, Esc, or Done closes it
    - going deeper swaps the content and shows a back arrow; panels never stack
@@ -21,7 +21,7 @@ export interface PanelSpec {
   bare?: boolean;
   /** Phone: opens at half height with the song still in view; drag it up, or press its grip, for the full height (B1). */
   half?: boolean;
-  /** Phone: a half sheet that sits lower still, so a mark on the song stays in view to drag. */
+  /** Phone: a half sheet that sits lower still, so a mark on the song stays in view to drag (docs/redesign/14). */
   low?: boolean;
   /** The title shows large at the top of the content; one level deep, the back button names the level before ("‹ More"). */
   big?: boolean;
@@ -94,14 +94,14 @@ class Panels {
   }
 
   /** Counts up each time a half-height sheet should go back to half height, so the song shows
-      above it (after an effect is copied). */
+      above it (after an effect is copied: docs/redesign/effects-board.html, frame 3). */
   lowered = $state(0);
   lower(): void {
     this.lowered += 1;
   }
 
   /** Counts up each time a half-height sheet should drop lower still, while something on the
-      song is dragged. It stays there
+      song is dragged (docs/redesign/effect-drag-board.html, frames 2 to 4). It stays there
       until it is pulled up or another panel opens. */
   peeked = $state(0);
   peek(): void {

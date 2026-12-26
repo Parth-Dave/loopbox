@@ -1,13 +1,16 @@
 <!--
-  FLOW-26 and FLOW-27, one effect: where it is,
+  FLOW-26 and FLOW-27, one effect (docs/redesign/effects-board.html, frames 2 to 5): where it is,
   its picture, its amount and at most one extra control, "Plays on" (moves it), what is heard
   instead of it at smaller places, "Copy to" other instruments at the same place, and Remove.
   Opened by pressing an effect chip. On desktop, from the notes, it sits in the side panel (`side`).
-  For an effect on the song's bars: the
+  For an effect on the song's bars (docs/redesign/14, effect-drag-board.html frames 1 to 7): the
   Bars row, "Take off some bars…" and "Other bars…". While it is open its mark on the song is
   outlined, with a tab and ends to drag (Timeline.svelte).
 -->
 <script lang="ts">
+  import { MOVES, type MoveId } from '../../core/song/types';
+  import { movePeriod } from '../../core/strudel/motion';
+  const motionLabels = { wave: 'Wave', up: 'Rise', down: 'Fall', flip: 'Alternate', random: 'Random', drift: 'Wander' };
   import { onDestroy, untrack } from 'svelte';
   import { effect as effectDef } from '../../core/audio/effects/registry';
   import { instrument } from '../../core/audio/instruments';
@@ -264,6 +267,22 @@
       {/if}
     </div>
 
+    <div class="part">
+      <label class="lbl">Movement
+        <select aria-label="Effect movement" value={found.use.move ?? ''}
+          onchange={(e) => cmd.setEffect(id, { move: (e.currentTarget.value || null) as MoveId | null })}>
+          <option value="">Steady</option>
+          {#each MOVES as move}<option value={move}>{motionLabels[move]}</option>{/each}
+        </select>
+      </label>
+      {#if found.use.move}
+        <Knob label="Speed" value={found.use.speed ?? 0.375} home={0.375} {ink}
+          display={(v) => movePeriod(v) >= 1 ? movePeriod(v) + (movePeriod(v) === 1 ? ' bar' : ' bars') : '1/' + 1 / movePeriod(v) + ' bar'}
+          help="How long each turn of the movement lasts. The amount knob sets its highest level."
+          onstart={() => (gesture += 1)}
+          oninput={(v) => cmd.setEffect(id, { speed: v }, String(gesture))} />
+      {/if}
+    </div>
     {#if places.length > 1}
       <div class="part">
         <div class="lbl"><span>Plays on</span><em>moves it</em></div>
@@ -445,6 +464,7 @@
 </div>
 
 <style>
+  select { font: inherit; color: inherit; background: var(--paper); padding: 5px 8px; border: 1px solid currentColor; border-radius: 5px; }
   .fx { display: flex; flex-direction: column; gap: 11px; min-width: 0; width: 100%; }
   :global(.pop) .fx { width: 320px; max-width: 100%; }
   .head { display: flex; align-items: center; justify-content: space-between; }

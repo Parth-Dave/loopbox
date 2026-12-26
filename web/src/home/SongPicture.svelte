@@ -1,5 +1,6 @@
 <!--
-  The start of a song drawn small, for the home page: one row per instrument, one cell per bar, each block in its instrument's colour with
+  The start of a song drawn small, for the home page (docs/redesign/home-board.html, frame
+  h-c): one row per instrument, one cell per bar, each block in its instrument's colour with
   its notes. Muted blocks are striped and empty bars are dashed, as on the song screen.
   With no song it draws a made-up one, so a first visit still shows what a song looks like.
 -->

@@ -1,5 +1,5 @@
 /* Drawings for the sound editor's pictures, as SVG path strings. They follow the
-   approved renders and are pure, so the
+   approved renders (docs/redesign/sound-effects-board.html) and are pure, so the
    pictures can be drawn at any size, big on a section page or tiny in the list. */
 import { cycle } from '../../../core/audio/instruments/harmonics';
 

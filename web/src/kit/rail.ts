@@ -1,4 +1,4 @@
-/* The effect rail along the bottom of a block:
+/* The effect rail along the bottom of a block (docs/redesign/effect-marks-board.html):
    one mark per kind of effect, above the step where it first starts, and under the marks a
    line for how far each one reaches (a short upright tick for a single step).
    Marks never overlap: they are pushed right, and the ones that do not fit become "+n". */

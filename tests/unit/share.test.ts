@@ -1,4 +1,4 @@
-/* The share string. */
+/* The share string (docs/redesign/07, "Share string"; DEC-019). */
 import { describe, expect, it } from 'vitest';
 import { Sequencer } from '../../web/src/core/audio/sequencer';
 import { allEffects } from '../../web/src/core/audio/effects/registry';
@@ -53,7 +53,7 @@ function heard(song: Song, bars = song.length): string[] {
   return out;
 }
 
-/** The starter song as it was before new Drums showed a standard kit: the classic five,
+/** The starter song as it was before new Drums showed a standard kit (docs/redesign/12): the classic five,
     so no rows field and no crash. The frozen strings were written from it. */
 function classicStarter(): Song {
   let s = defaultSong();

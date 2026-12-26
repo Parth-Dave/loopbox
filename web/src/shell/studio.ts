@@ -1,9 +1,10 @@
-/* The Studio's code, loaded on its own when the Studio first opens: the home page paints without the shells or
-   Tone.js. Loading it gives the open song its sound. */
-import { tone } from '../platform/tone';
+/* The Studio's code, loaded on its own when the Studio first opens (L13 in
+   docs/redesign/16-launch-review.md): the home page paints without the shells or
+   Strudel. Loading it gives the open song its sound. */
+import { engine } from '../platform/strudel/engine';
 import { songStore } from '../state/song.svelte';
 
-songStore.useSound(tone);
+songStore.useSound(engine);
 
 export { default as DesktopShell } from './DesktopShell.svelte';
 export { default as PhoneShell } from './PhoneShell.svelte';

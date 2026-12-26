@@ -1,5 +1,5 @@
 <!--
-  The Learn screen: a map of every lesson by
+  The Learn screen (docs/redesign/20, learn-plan-board frames 1 and 2): a map of every lesson by
   area of music, the routes through it, Continue on the picked route, and Today's round. Nothing
   is locked. On a phone the areas are folded cards; on a wide screen they sit side by side.
 -->

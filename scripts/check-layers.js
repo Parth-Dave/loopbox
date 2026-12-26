@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Checks the layer rules by reading the import lines under web/src.
+/* Checks the layer rules of docs/redesign/08-architecture-and-growth.md
+   ("Keeping the lines in place") by reading the import lines under web/src.
    No dependency: imports are found with a regular expression, which is
    enough for this codebase's one-import-per-statement style.
 
@@ -26,13 +27,15 @@ const MAY_USE = {
   learn: ['learn', 'core', 'kit', 'platform'],
   // The home page shows the saved song and how far Learn has got, so it may read both.
   home: ['home', 'core', 'kit', 'state', 'workspaces', 'platform', 'learn'],
+  // The private metrics page (TASK-012): it reads the numbers and follows night mode.
+  metrics: ['metrics', 'core', 'kit', 'state', 'platform'],
   dev: null, // developer pages may use anything
 };
 
 /** Packages a layer may import (besides type-only imports, which are always allowed). */
 const PACKAGES = {
   core: [],
-  platform: ['tone'],
+  platform: ['@strudel/core', '@strudel/mini', '@strudel/tonal', '@strudel/webaudio', 'superdough', 'acorn'],
   kit: ['svelte'],
 };
 
@@ -40,7 +43,7 @@ const BROWSER = /\b(window|document|navigator|indexedDB|localStorage|sessionStor
 
 /** Known exceptions, by file (relative to web/src) and rule. Remove a line when its step lands. */
 const EXCEPTIONS = [
-  // None. Studio and Learn share the session (core/session.ts); Tone.js is imported in platform/tone.ts only.
+  // None. Studio and Learn share the session (core/session.ts) and the Strudel engine.
 ];
 
 function walk(dir) {
@@ -97,12 +100,10 @@ for (const file of files) {
       if (to && !allowed.includes(to)) report(file, 'import', to, `${layer} may not import from ${to} (${imp.spec})`);
       if (!to) report(file, 'import', 'root', `${layer} may not import from the app root (${imp.spec})`);
     } else if (!imp.typeOnly && layer in PACKAGES) {
-      // A type written as import('tone').X inside a type position is fine; a value import is not.
+      // Only packages listed in PACKAGES may be imported as values.
       if (imp.dynamic && /typeof\s+import\(|import\(['"][^'"]+['"]\)\./.test(code)) continue;
       const pkg = imp.spec.startsWith('@') ? imp.spec.split('/').slice(0, 2).join('/') : imp.spec.split('/')[0];
       if (!PACKAGES[layer].includes(pkg)) report(file, 'package', pkg, `${layer} may not import the package "${pkg}" as a value`);
-    } else if (!imp.typeOnly && imp.spec === 'tone' && layer !== 'platform' && layer !== 'dev') {
-      report(file, 'package', 'tone', `only the platform layer imports Tone.js as a value`);
     }
   }
 

@@ -1,5 +1,6 @@
 <!--
-  Kit stepper: ‹ 3 › — a whole number with a button either side. The number takes the arrow keys too. `live` lights it while the same value is
+  Kit stepper: ‹ 3 › — a whole number with a button either side (docs/redesign/effect-drag-board.html,
+  the Bars row). The number takes the arrow keys too. `live` lights it while the same value is
   being dragged somewhere else on the screen.
 -->
 <script lang="ts">
